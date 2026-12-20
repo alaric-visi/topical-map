@@ -73,7 +73,7 @@ export default function Dialog({ open, onClose, title, description, children, fo
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
       <div
         ref={dialogRef}
         role="dialog"
@@ -81,13 +81,13 @@ export default function Dialog({ open, onClose, title, description, children, fo
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         className={cn(
-          'relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-xl border border-border bg-background text-foreground shadow-2xl sm:rounded-lg',
+          'relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-xl border border-white/15 bg-panel text-foreground shadow-dialog sm:rounded-[10px]',
           size === 'sm' && 'sm:max-w-sm',
           size === 'md' && 'sm:max-w-lg',
           size === 'lg' && 'sm:max-w-2xl'
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
+        <div className="flex items-start justify-between gap-4 border-b border-border bg-white/[0.02] px-5 py-4">
           <div>
             <h2 id={titleId} className="text-base font-semibold">
               {title}

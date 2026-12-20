@@ -25,12 +25,12 @@ import { track } from './analytics';
 import Menu from './Menu';
 
 const ROOT_ID = '__root__';
-const LABEL_COLOR = '#e5e7eb';
-const HALO_COLOR = '#0b0d12';
-const EXPORT_BACKGROUND = '#0b0d12';
-const FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
-const RING_GAP = 110;
-const CHAR_WIDTH = 0.58; // average glyph width as a share of font size
+const LABEL_COLOR = '#fcfdff';
+const HALO_COLOR = '#000000';
+const EXPORT_BACKGROUND = '#08080a';
+const FONT = 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+const RING_GAP = 112;
+const CHAR_WIDTH = 0.54; // average glyph width as a share of font size
 
 interface Datum {
   id: string;
@@ -41,7 +41,7 @@ interface Datum {
 
 const FONT_SIZE = [14, 12.5, 11.5, 10.5];
 const BASE_RADIUS = [11, 7, 5, 3.5];
-const MAX_LABEL = [40, 32, 36, 44];
+const MAX_LABEL = [40, 28, 30, 38];
 
 function truncate(s: string, max: number) {
   return s.length > max ? s.slice(0, max - 1) + '…' : s;
@@ -114,7 +114,7 @@ function Legend({ colorBy }: { colorBy: ColorBy }) {
 }
 
 const toolButton =
-  'rounded-md border border-border p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50';
+  'rounded-md border border-border bg-card p-1.5 text-muted-foreground transition-all hover:border-white/20 hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50';
 
 export default function MapView() {
   const doc = useMapStore(s => s.doc);
@@ -148,7 +148,7 @@ export default function MapView() {
     if (!svg || !behaviour) return;
     const { width, height } = svg.getBoundingClientRect();
     if (!width || !height) return;
-    const scale = Math.min(1.4, (Math.min(width, height) / (2 * layout.extent)) * 0.96);
+    const scale = Math.min(1.5, Math.max(0.25, (Math.min(width, height) / (2 * layout.extent)) * 0.94));
     select(svg).call(behaviour.transform, zoomIdentity.translate(width / 2, height / 2).scale(scale));
   }, [layout.extent]);
 
@@ -156,11 +156,27 @@ export default function MapView() {
     if (svgRef.current && zoomRef.current) select(svgRef.current).call(zoomRef.current.scaleBy, k);
   };
 
-  // Fit on first show.
+  // Fit on first show and whenever the container size changes (e.g. window resize or panel toggle).
+  const hasFittedRef = useRef(false);
   useLayoutEffect(() => {
-    fit();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const svg = svgRef.current;
+    if (!svg) return;
+    const runFit = () => {
+      const { width, height } = svg.getBoundingClientRect();
+      if (width > 0 && height > 0) {
+        hasFittedRef.current = true;
+        fit();
+      }
+    };
+    runFit();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      if (!hasFittedRef.current) runFit();
+      else fit();
+    });
+    ro.observe(svg);
+    return () => ro.disconnect();
+  }, [fit]);
 
   // Centre on a topic when someone chooses "Show in map".
   useEffect(() => {
@@ -232,14 +248,14 @@ export default function MapView() {
   const openTopic = (id: string) => useUiStore.getState().select(id, { openPanel: true });
 
   return (
-    <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/60 px-4 py-2">
+    <div className="flex h-full min-h-0 flex-1 flex-col bg-background">
+      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-panel/60 px-4 py-2 flex-shrink-0">
         <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
           Colour by
           <select
             value={colorBy}
             onChange={e => useUiStore.getState().setColorBy(e.target.value as ColorBy)}
-            className="rounded-md border border-input bg-background/60 px-1.5 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
+            className="rounded-md border border-input bg-card px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
           >
             <option value="intent">Search intent</option>
             <option value="status">Status</option>
@@ -270,16 +286,16 @@ export default function MapView() {
         </div>
       </div>
 
-      <div className="relative min-h-0 flex-1">
+      <div className="relative min-h-[320px] flex-1 w-full overflow-hidden">
         <svg
           ref={svgRef}
-          className="h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
+          className="absolute inset-0 block h-full w-full cursor-grab touch-none select-none active:cursor-grabbing"
           role="group"
           aria-label="Map of all topics. The outline view lists the same topics for keyboard and screen reader use."
           style={{ color: LABEL_COLOR }}
         >
           <g data-zoom-layer="" transform={transform.toString()} fontFamily={FONT}>
-            <g fill="none" stroke="#64748b" strokeOpacity={0.45}>
+            <g fill="none" stroke="rgba(255, 255, 255, 0.22)" strokeOpacity={0.9}>
               {layout.links.map(l => (
                 <path
                   key={`${l.source.data.id}-${l.target.data.id}`}
@@ -320,6 +336,11 @@ export default function MapView() {
                   </g>
                 );
               }
+              const hasChildren = !!p.children?.length;
+              // Internal nodes place their label toward the center so it never collides with child spokes.
+              const outward = !hasChildren;
+              const anchorStart = flip ? !outward : outward;
+              const labelX = anchorStart ? r + 7 : -(r + 7);
               return (
                 <g
                   key={p.data.id}
@@ -333,15 +354,15 @@ export default function MapView() {
                   {selected && <circle data-selection-ring="" r={r + 4} fill="none" stroke="#ffffff" strokeWidth={2} />}
                   <circle r={r} fill={level === 1 ? color : HALO_COLOR} stroke={color} strokeWidth={level === 1 ? 0 : 1.75} />
                   <text
-                    dy="0.32em"
-                    x={flip ? -(r + 6) : r + 6}
-                    textAnchor={flip ? 'end' : 'start'}
+                    dy={hasChildren ? '-0.65em' : '0.32em'}
+                    x={hasChildren ? (anchorStart ? 4 : -4) : labelX}
+                    textAnchor={anchorStart ? 'start' : 'end'}
                     transform={flip ? 'rotate(180)' : undefined}
                     fontSize={FONT_SIZE[level]}
                     fontWeight={level === 1 ? 700 : level === 2 ? 600 : 400}
                     fill="currentColor"
                     stroke={HALO_COLOR}
-                    strokeWidth={3}
+                    strokeWidth={3.5}
                     paintOrder="stroke"
                   >
                     {label}

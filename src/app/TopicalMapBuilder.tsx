@@ -58,7 +58,7 @@ const loading = (what: string) => <p className="p-6 text-sm text-muted-foregroun
 const EXAMPLE_KEYWORDS = ['espresso machines', 'emergency plumber', 'CRM software', 'running shoes'];
 
 const toolButton =
-  'flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs text-foreground transition-colors hover:bg-muted focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-40';
+  'flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-foreground/85 transition-all hover:border-white/20 hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-40';
 
 function toggle<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter(v => v !== value) : [...list, value];
@@ -96,24 +96,27 @@ function IntentMix({ stats }: { stats: ReturnType<typeof useStats> }) {
 
 function EmptyState({ onExample }: { onExample: (keyword: string) => void }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center">
-      <Network className="mb-4 h-10 w-10 text-muted-foreground/30" aria-hidden="true" />
-      <p className="max-w-sm text-sm text-muted-foreground">Type a seed keyword above, or start from one of these:</p>
-      <div className="mt-4 flex flex-wrap justify-center gap-2">
+    <div className="flex flex-col items-center justify-center py-20 text-center">
+      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-card shadow-sm">
+        <Network className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+      </div>
+      <h2 className="mb-1.5 text-sm font-semibold tracking-tight text-foreground">Start a topical map</h2>
+      <p className="max-w-sm text-xs text-muted-foreground">Type a seed keyword above, or launch one of these examples:</p>
+      <div className="mt-5 flex flex-wrap justify-center gap-2">
         {EXAMPLE_KEYWORDS.map(example => (
           <button
             key={example}
             type="button"
             onClick={() => onExample(example)}
-            className="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+            className="rounded-full border border-border bg-card px-3.5 py-1.5 font-mono text-xs text-muted-foreground transition-all hover:border-white/25 hover:bg-muted hover:text-foreground"
           >
             {example}
           </button>
         ))}
       </div>
-      <p className="mt-6 text-xs text-muted-foreground">
+      <p className="mt-7 text-xs text-muted-foreground/80">
         Already have a list?{' '}
-        <button type="button" onClick={() => useUiStore.getState().openDialog('import')} className="font-semibold text-primary hover:underline">
+        <button type="button" onClick={() => useUiStore.getState().openDialog('import')} className="font-medium text-foreground underline decoration-white/25 underline-offset-4 transition-colors hover:decoration-white">
           Import or paste an outline
         </button>
       </p>
@@ -325,7 +328,7 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
   ];
 
   return (
-    <div className="flex flex-col flex-1 w-full min-h-dvh text-white font-sans selection:bg-white selection:text-black relative bg-black">
+    <div className="studio-shell flex flex-col flex-1 w-full min-h-dvh text-foreground font-sans selection:bg-white selection:text-black relative">
       {/* SMALL VIEWPORTS (< 1024px): Desktop Required Notice */}
       <div className="flex lg:hidden flex-1 w-full flex-col justify-center px-6 py-6 sm:py-8">
         <main className="w-full max-w-[1600px] mx-auto flex flex-col justify-center">
@@ -359,35 +362,36 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
       {/* DESKTOP APPLICATION (>= 1024px): Full Viewport Studio */}
       <div className="hidden lg:flex flex-1 w-full h-dvh min-h-[560px] flex-col overflow-hidden relative p-0 m-0">
         <main className="flex-1 w-full h-full flex flex-col overflow-hidden relative p-0 m-0">
-          {/* App Studio Card - Full width & height between site header and footer */}
-          <div className="w-full flex-1 h-full flex flex-col overflow-hidden bg-white/[0.02] backdrop-blur-md">
-            {/* App Header Bar (H1 integrated inside the app) */}
-            <header className="border-b border-white/10 bg-white/[0.03] px-3 sm:px-4 py-1.5 sm:py-2 flex items-center justify-between gap-2.5 flex-wrap flex-shrink-0">
+          {/* App Studio Card - Full width & height */}
+          <div className="w-full flex-1 h-full flex flex-col overflow-hidden bg-transparent">
+            {/* App Header Bar */}
+            <header className="h-[52px] min-h-[52px] border-b border-border bg-panel/85 backdrop-blur-xl px-4 flex items-center justify-between gap-3 flex-shrink-0 z-10">
               <div className="flex items-center gap-2.5 min-w-0">
                 {backHref && (
                   <a
                     href={backHref}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-mono text-white/60 hover:text-white transition-colors px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 border border-white/10 flex-shrink-0 mr-1"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-md bg-card hover:bg-muted border border-border flex-shrink-0 mr-1"
                     title={backLabel}
                   >
                     <span aria-hidden="true">←</span>
                     <span>{backLabel}</span>
                   </a>
                 )}
-                <div className="flex items-baseline gap-2 min-w-0">
-                  <h1 className="text-sm sm:text-base font-semibold tracking-tight text-white m-0 whitespace-nowrap">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <h1 className="text-[15px] font-semibold tracking-[-0.02em] text-foreground m-0 whitespace-nowrap">
                     Topical Map Builder
                   </h1>
+                  <span className="hidden sm:inline text-white/15 select-none" aria-hidden="true">|</span>
                   {hasMap ? (
-                    <span className="hidden sm:inline-flex items-center gap-2 text-[11px] font-mono text-white/50 border-l border-white/10 pl-2 whitespace-nowrap">
-                      <span>
+                    <span className="hidden sm:inline-flex items-center gap-2.5 text-[12px] font-sans text-muted-foreground whitespace-nowrap">
+                      <span className="tabular-nums">
                         {plural(stats.pillars, 'pillar')}, {plural(stats.clusters, 'cluster')}, {plural(stats.supporting, 'article')}
                         {published && <>. {published}</>}
                       </span>
                       <IntentMix stats={stats} />
                     </span>
                   ) : (
-                    <span className="hidden md:inline-block text-[11px] text-white/40 border-l border-white/10 pl-2 whitespace-nowrap">
+                    <span className="hidden md:inline-block text-[13px] text-muted-foreground whitespace-nowrap truncate">
                       GÜBÜR Semantic SEO Framework
                     </span>
                   )}
@@ -395,8 +399,8 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
               </div>
 
               {/* View Mode Switcher */}
-              <div className="flex items-center gap-2">
-                <div role="tablist" aria-label="View mode" className="flex items-center bg-white/5 p-0.5 rounded-lg border border-white/10">
+              <div className="flex items-center gap-2.5 flex-shrink-0">
+                <div role="tablist" aria-label="View mode" className="flex items-center bg-background p-[3px] rounded-full border border-border gap-0.5">
                   {(['outline', 'table', 'board', 'map', 'audit'] as View[]).map(v => (
                     <button
                       key={v}
@@ -406,8 +410,10 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
                       aria-selected={view === v}
                       aria-controls="view-panel"
                       onClick={() => setView(v)}
-                      className={`px-2.5 py-0.5 rounded text-[11px] font-medium transition-colors ${
-                        view === v ? 'bg-white text-black shadow-sm' : 'text-white/70 hover:text-white'
+                      className={`px-3.5 py-1 rounded-full text-[12px] font-medium transition-all whitespace-nowrap ${
+                        view === v
+                          ? 'bg-primary text-primary-foreground shadow-sm'
+                          : 'text-muted-foreground hover:text-foreground'
                       }`}
                     >
                       {VIEW_LABELS[v]}
@@ -416,7 +422,7 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
                 </div>
                 <a
                   href="#guide"
-                  className="hidden xl:inline-flex items-center gap-1 text-[11px] font-mono text-white/50 hover:text-white transition-colors px-2 py-0.5 rounded bg-white/5 hover:bg-white/10 border border-white/10"
+                  className="hidden xl:inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1 rounded-md bg-card hover:bg-muted border border-border"
                   title="Methodology Guide & FAQs"
                 >
                   Guide &amp; FAQs ↓
@@ -427,7 +433,7 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
             <GeneratePanel />
 
             {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-white/10 bg-white/[0.01] px-4 py-2 flex-shrink-0">
+            <div className="flex flex-wrap items-center gap-2 border-b border-border bg-panel/50 px-4 py-2 flex-shrink-0">
               {view !== 'map' && view !== 'audit' && (
                 <>
                   <div className="relative min-w-[10rem] flex-1 sm:max-w-xs">
@@ -535,7 +541,10 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
                 id="view-panel"
                 role="tabpanel"
                 aria-labelledby={`view-tab-${view}`}
-                className={cn('min-w-0 flex-1 h-full', view === 'outline' ? 'overflow-auto px-4 py-4' : 'overflow-hidden')}
+                className={cn(
+                  'min-w-0 flex-1 h-full min-h-0',
+                  view === 'outline' ? 'overflow-auto px-4 py-4' : 'flex flex-col overflow-hidden'
+                )}
               >
                 {view === 'outline' ? (
                   <Outline emptyState={<EmptyState onExample={seed => void generateMap(seed)} />} />
@@ -562,13 +571,13 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
               <DetailPanel />
             </div>
 
-            <footer className="border-t border-white/10 bg-white/[0.02] px-4 py-1.5 flex-shrink-0">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[10px] text-muted-foreground/60">
-                <button type="button" onClick={() => useUiStore.getState().openDialog('shortcuts')} className="hover:text-foreground">
+            <footer className="border-t border-border bg-panel/80 px-4 py-1.5 flex-shrink-0">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[10px] text-muted-foreground/70">
+                <button type="button" onClick={() => useUiStore.getState().openDialog('shortcuts')} className="hover:text-foreground transition-colors">
                   Press ? for keyboard shortcuts
                 </button>
                 {saveFailed ? (
-                  <span className="text-amber-400">Not saved: this browser is blocking or out of storage. Export JSON to keep a copy.</span>
+                  <span className="text-studio-amber">Not saved: this browser is blocking or out of storage. Export JSON to keep a copy.</span>
                 ) : (
                   <span>Saved in this browser</span>
                 )}
