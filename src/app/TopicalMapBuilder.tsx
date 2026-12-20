@@ -430,7 +430,7 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
               </div>
             </header>
 
-            <GeneratePanel />
+            {view !== 'map' && <GeneratePanel />}
 
             {/* Toolbar */}
             <div className="flex flex-wrap items-center gap-2 border-b border-border bg-panel/50 px-4 py-2 flex-shrink-0">
