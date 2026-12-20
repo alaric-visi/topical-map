@@ -8,6 +8,7 @@ Templates, outline editing, the D3 radial map, table/board views, GSC CSV auditi
 
 ## Table of Contents
 
+- [Screenshots](#screenshots)
 - [Architecture](#architecture)
 - [Core Features](#core-features)
 - [API Reference](#api-reference)
@@ -17,6 +18,43 @@ Templates, outline editing, the D3 radial map, table/board views, GSC CSV auditi
 - [Deployment](#deployment)
 - [Project Structure](#project-structure)
 - [Testing](#testing)
+
+---
+
+## Screenshots
+
+### Interactive Knowledge Graph
+Draggable obsidian dot-grid canvas with glowing orbs, horizontal pill labels, curved Bezier edges, dashed internal-link arcs, single-pillar 360° centering, and exact full-viewport height (seed keyword bar hidden on the `Map` tab).
+
+![Knowledge Graph View](docs/screenshots/knowledge-graph.png)
+
+### Hover Focus Highlighting
+Hovering any node highlights that topic, its direct neighbors, and connecting edges while smoothly dimming the rest of the graph. Grabbing any orb or pill label drags that node independently with live edge updates and a `Reset` button.
+
+![Knowledge Graph Hover Focus](docs/screenshots/knowledge-graph-hover.png)
+
+### Compact Tabbed Inspector (`Details` & `SEO`)
+Right-hand inspector split into **Details**, **SEO**, **Brief**, and **Links** tabs with a level badge, parent breadcrumb, and sticky footer actions (`+ Subtopic`, AI expand, `Delete all`).
+
+| Details Tab | SEO Tab |
+| --- | --- |
+| ![Inspector Details Tab](docs/screenshots/inspector-details.png) | ![Inspector SEO Tab](docs/screenshots/inspector-seo.png) |
+
+### Outline View
+Three-level pillar → cluster → supporting hierarchy with drag-and-drop reordering, role badges, intent indicators, search, and filters.
+
+![Outline View](docs/screenshots/outline-view.png)
+
+### Metrics Table & Kanban Board
+
+| Metrics Table | Kanban Production Board |
+| --- | --- |
+| ![Metrics Table View](docs/screenshots/table-view.png) | ![Kanban Board View](docs/screenshots/board-view.png) |
+
+### Sitemap & GSC Audit View
+Map live URLs and Google Search Console CSV data against your planned topical authority tree to track coverage and spot content gaps.
+
+![Audit View](docs/screenshots/audit-view.png)
 
 ---
 
@@ -57,12 +95,14 @@ flowchart LR
 
 ## Core Features
 
-### 1. Five Synchronized Studio Views
+### 1. Five Synchronized Studio Views + Tabbed Inspector
+- **Obsidian Studio UI**: Monochrome dark studio design system (`#000000` canvas, `#08080a` frosted panels, `#0d0d10` inputs, `Inter` & `JetBrains Mono` typography, pill segmented view switcher, thin custom scrollbars, and inline SVG favicon).
 - **Outline View**: Three-level hierarchy (`pillar` depth 0 → `cluster` depth 1 → `supporting` depth 2) with drag-and-drop reordering (`@dnd-kit`), inline editing, keyboard navigation, intent/status/section filtering, and collapse/expand controls.
 - **Metrics Table**: Sortable/filterable view displaying target keyword, search volume, total cluster volume, keyword difficulty (KD), CPC, data-derived intent, priority score, owner, publish date, and GSC performance metrics.
 - **Kanban Board**: Workflow board grouped by production status (`idea`, `planned`, `briefed`, `writing`, `published`, `refresh`).
-- **Radial Map**: Interactive zoom/pan D3 hierarchy visualization (`d3-hierarchy`, `d3-shape`, `d3-zoom`) color-coded by search intent, status, or core/outer section.
+- **Interactive Knowledge Graph (`MapView`)**: Full-viewport draggable node graph (`d3-hierarchy`, `d3-zoom`) on a dot-grid canvas with glowing orbs, horizontal pill labels (single-pillar 360° centering, zero center overlap), live curved Bezier edges, hover focus highlighting, dashed internal-link arcs, color-coding by intent/status/section, `Reset` layout button, and SVG/PNG exports.
 - **Audit View**: Sitemap and Google Search Console (GSC) CSV auditing to map live URLs to topical nodes, track coverage progress, and identify content gaps.
+- **Compact Tabbed Inspector (`DetailPanel`)**: Viewport-bounded right-hand panel organized into **Details**, **SEO**, **Brief**, and **Links** tabs with subtle count/dot badges, compact level/breadcrumb header, and a sticky action footer (`+ Subtopic`, AI expand, `Delete all`).
 
 ### 2. AI Generation & Expansion Pipeline
 - **Map Size Presets**: `small` (~30 topics, 3 clusters/pillar), `medium` (~80 topics, 4 clusters/pillar), and `large` (~190 topics, 5 clusters/pillar).
@@ -223,6 +263,7 @@ PORT=8765 npm start
 ## Project Structure
 
 ```text
+├── docs/screenshots/         # README gallery screenshots
 ├── netlify/functions/
 │   └── topical-map-api.mts   # Netlify Function entrypoint (/api/topical-map/*)
 ├── server/
