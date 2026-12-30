@@ -234,7 +234,7 @@ export default function KeywordImportDialog() {
               disabled={step === 'working'}
               onChange={e => setText(e.target.value)}
               placeholder={'best espresso machine\nespresso machine for beginners\nKeyword,Volume,KD\n…'}
-              className="w-full resize-y rounded-md border border-input bg-background/60 p-2 font-mono text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/50"
+              className="w-full resize-y rounded-md border border-input bg-card p-2 tabular-nums text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
             />
             <label className={cn(buttonStyles.secondary, 'mt-2 inline-block cursor-pointer')}>
               Choose a file
@@ -323,7 +323,7 @@ export default function KeywordImportDialog() {
                     disabled={p.placement.startsWith('merge:') || p.placement === 'skip'}
                     className={cn(inputClass, 'min-w-[12rem] flex-1')}
                   />
-                  <span className="font-mono text-xs text-muted-foreground" title="Combined monthly searches">
+                  <span className="tabular-nums text-xs text-muted-foreground" title="Combined monthly searches">
                     {p.cluster.totalVolume ? p.cluster.totalVolume.toLocaleString('en-GB') : ''}
                   </span>
                   <select
@@ -359,7 +359,7 @@ export default function KeywordImportDialog() {
                     {p.cluster.members.map(m => (
                       <li key={m.keyword}>
                         {m.keyword}
-                        {m.volume !== undefined && <span className="ml-1 font-mono">({m.volume.toLocaleString('en-GB')})</span>}
+                        {m.volume !== undefined && <span className="ml-1 tabular-nums">({m.volume.toLocaleString('en-GB')})</span>}
                       </li>
                     ))}
                   </ul>

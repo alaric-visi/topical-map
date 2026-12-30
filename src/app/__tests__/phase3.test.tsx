@@ -10,6 +10,7 @@ import { resetAiClient } from '../ai';
 const tick = (ms = 20) => act(() => new Promise(r => setTimeout(r, ms)));
 const doc = () => useMapStore.getState().doc;
 const find = (title: string, d: TopicalMapDoc = doc()) => Object.values(d.nodes).find(n => n.title === title)!;
+const openTab = (panel: HTMLElement, name: RegExp) => fireEvent.click(within(panel).getByRole('tab', { name }));
 
 const tree: OutlineItem[] = [
   {
@@ -113,7 +114,7 @@ async function ready() {
   if (useUiStore.getState().view === 'table') await screen.findByRole('table', {}, { timeout: 3000 });
 }
 
-const row = (title: string) => screen.getByRole('button', { name: new RegExp(`^(Pil|Clu|Sup)\\s*${title}$`) }).closest('tr')!;
+const row = (title: string) => screen.getByRole('button', { name: new RegExp(`^(Pillar|Cluster|Supporting)\\s*${title}$`) }).closest('tr')!;
 
 describe('table view', () => {
   it('edits keywords and numbers in place, sorts, and fetches data for selected rows in one undo step', async () => {
@@ -157,6 +158,7 @@ describe('table view', () => {
     expect(screen.getByText('Check search overlap')).toBeTruthy(); // nothing left to look up
     fireEvent.click(within(row('French Press')).getByRole('button', { name: /French Press/ }));
     const panel = screen.getByRole('complementary', { name: 'Topic details' });
+    openTab(panel, /^SEO/);
     expect(within(panel).getByText('May compete in search with:')).toBeTruthy();
     expect(within(panel).getByText('(3 of 10 results shared)')).toBeTruthy();
   });
@@ -175,6 +177,7 @@ describe('briefs and links', () => {
     await ready();
     fireEvent.click(within(row('French Press')).getByRole('button', { name: /French Press/ }));
     const panel = screen.getByRole('complementary', { name: 'Topic details' });
+    openTab(panel, /^Brief/);
     fireEvent.click(within(panel).getByText('Generate brief'));
     await waitFor(() => expect(within(panel).getByText('What you need')).toBeTruthy());
     const body = calls.find(c => c.url.endsWith('/brief'))!.body;
@@ -195,6 +198,7 @@ describe('briefs and links', () => {
     expect(screen.getByText(/Planned \d+ internal links/)).toBeTruthy();
     fireEvent.click(within(row('French Press')).getByRole('button', { name: /French Press/ }));
     const panel = screen.getByRole('complementary', { name: 'Topic details' });
+    openTab(panel, /^Links/);
     expect(within(panel).getByText('Links from this page (3)')).toBeTruthy();
     expect(within(panel).getByText('“buy coffee”, outer to core')).toBeTruthy();
     fireEvent.click(within(panel).getByLabelText('Remove link to Pour Over'));

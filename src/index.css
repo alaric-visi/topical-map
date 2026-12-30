@@ -2,44 +2,54 @@
 @tailwind components;
 @tailwind utilities;
 
+/*
+ * Colour tokens are space-separated RGB so Tailwind's alpha utilities work.
+ * `.theme-ink` re-points the same tokens for the dark slabs (inspector, selected
+ * row, toasts), so components inside them need no special-casing.
+ */
 :root {
-  /* Obsidian studio palette (inspired by jina-ai-fetch-website) */
-  --bg-app: #000000;
-  --bg-panel: #08080a;
-  --bg-surface-2: #101013;
-  --bg-surface-3: #17171b;
-  --bg-input: #0d0d10;
-  --bg-hover: #1c1c21;
+  --background: 245 245 245;
+  --foreground: 32 32 32;
+  --panel: 237 237 237;
+  --card: 255 255 255;
+  --card-foreground: 32 32 32;
+  --muted: 228 228 228;
+  --muted-foreground: 94 94 94;
+  --primary: 32 32 32;
+  --primary-foreground: 245 245 245;
+  --accent: 129 103 41;
+  --signal: 255 104 44;
+  --signal-foreground: 32 32 32;
+  --destructive: 184 46 22;
+  --destructive-foreground: 255 255 255;
+  --success: 28 112 77;
+  --warning: 138 84 0;
+  --border: 217 217 217;
+  --input: 201 201 201;
+  --ring: 32 32 32;
+  color-scheme: light;
+}
 
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --border-focus: rgba(255, 255, 255, 0.45);
-  --focus-ring: 0 0 0 2px rgba(255, 255, 255, 0.16);
-
-  --text-primary: #fcfdff;
-  --text-secondary: #a1a4a5;
-  --text-tertiary: #73777a;
-  --text-muted: #55595c;
-
-  --color-ice: #7bd0ff;
-  --color-emerald: #4edea3;
-  --color-amber: #ffc53d;
-  --color-red: #ff6b81;
-
-  /* Space-separated RGB tokens for Tailwind alpha utilities */
-  --background: 0 0 0;
-  --foreground: 252 253 255;
-  --card: 13 13 16;
-  --card-foreground: 252 253 255;
-  --muted: 28 28 33;
-  --muted-foreground: 161 164 165;
-  --primary: 255 255 255;
-  --primary-foreground: 0 0 0;
-  --destructive: 255 107 129;
-  --destructive-foreground: 10 10 12;
-  --border: 38 38 43;
-  --input: 44 44 50;
-  --ring: 255 255 255;
+.theme-ink {
+  --background: 32 32 32;
+  --foreground: 245 245 245;
+  --panel: 32 32 32;
+  --card: 45 45 45;
+  --card-foreground: 245 245 245;
+  --muted: 58 58 58;
+  --muted-foreground: 176 176 176;
+  --primary: 245 245 245;
+  --primary-foreground: 32 32 32;
+  --accent: 214 184 112;
+  --destructive: 255 140 112;
+  --destructive-foreground: 32 32 32;
+  --success: 112 206 160;
+  --warning: 255 184 92;
+  --border: 66 66 66;
+  --input: 82 82 82;
+  --ring: 245 245 245;
+  color: rgb(var(--foreground));
+  color-scheme: dark;
 }
 
 @layer base {
@@ -47,7 +57,7 @@
   *::before,
   *::after {
     box-sizing: border-box;
-    border-color: var(--border-subtle);
+    border-color: rgb(var(--border));
   }
 
   html,
@@ -57,38 +67,72 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    background-color: var(--bg-app);
-    color: var(--text-primary);
-    color-scheme: dark;
+    background-color: rgb(var(--background));
+    color: rgb(var(--foreground));
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  ::selection {
-    background: #ffffff;
-    color: #000000;
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: 'Host Grotesk', 'Inter', sans-serif;
+    text-wrap: balance;
   }
 
-  /* Custom thin scrollbars */
+  input[type='checkbox'],
+  input[type='radio'] {
+    accent-color: rgb(var(--primary));
+  }
+
+  :where(button, a, summary):focus-visible {
+    outline: 2px solid rgb(var(--ring));
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: rgb(var(--signal));
+    color: rgb(var(--signal-foreground));
+  }
+
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 8px;
+    height: 8px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.12);
-    border-radius: 3px;
+    background: rgb(var(--foreground) / 0.2);
+    border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.24);
+    background: rgb(var(--foreground) / 0.35);
   }
 }
 
-.studio-shell {
-  background:
-    radial-gradient(ellipse 65% 36% at 50% 0%, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0) 100%),
-    var(--bg-app);
+/* Start-screen artwork: the branches grow once, pillar to clusters to articles. */
+@media (prefers-reduced-motion: no-preference) {
+  .branch-grow {
+    stroke-dasharray: 1;
+    animation: branch-grow 0.6s cubic-bezier(0.65, 0, 0.35, 1) backwards;
+  }
+  .branch-tip {
+    animation: branch-tip 0.3s ease-out backwards;
+  }
+}
+@keyframes branch-grow {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes branch-tip {
+  from {
+    opacity: 0;
+  }
 }

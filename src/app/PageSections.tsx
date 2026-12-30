@@ -12,13 +12,13 @@ import { track } from './analytics';
 import { inputClass } from './Fields';
 import { cn } from './utils';
 
-const small = 'flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs text-foreground hover:bg-muted disabled:pointer-events-none disabled:opacity-40';
+const small = 'inline-flex items-center gap-1.5 rounded-full border border-input px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-card disabled:pointer-events-none disabled:opacity-40';
 
 function Section({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="space-y-2 border-t border-border pt-3">
+    <section className="space-y-2 border-t border-border pt-4">
       <div className="flex items-center justify-between gap-2">
-        <h4 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h4>
+        <h4 className="text-[15px] font-medium text-accent">{title}</h4>
         {action}
       </div>
       {children}
@@ -35,12 +35,12 @@ export function UrlLine({ id }: { id: string }) {
   const path = urlPath(doc, id);
   const others = (duplicatePaths(doc).get(path) ?? []).filter(o => o !== id);
   return (
-    <div className="-mt-2 space-y-1 text-[11px]">
-      <p className="truncate font-mono text-muted-foreground" title={path}>
+    <div className="-mt-2 space-y-1 text-xs">
+      <p className="truncate tabular-nums text-muted-foreground" title={path}>
         URL: {path}
       </p>
       {others.length > 0 && (
-        <p className="flex items-start gap-1 text-amber-400">
+        <p className="flex items-start gap-1 text-warning">
           <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" aria-hidden="true" />
           Same URL as {others.map(o => `“${doc.nodes[o]?.title}”`).join(', ')}. Change one slug.
         </p>
@@ -61,7 +61,7 @@ export function DataSection({ node }: { node: MapNode }) {
   const stat = (label: string, value: ReactNode, title?: string) => (
     <div title={title}>
       <dt className="text-muted-foreground">{label}</dt>
-      <dd className="font-mono">{value ?? 'n/a'}</dd>
+      <dd className="tabular-nums">{value ?? 'n/a'}</dd>
     </div>
   );
   return (
@@ -83,18 +83,18 @@ export function DataSection({ node }: { node: MapNode }) {
         {stat('Score', score, SCORE_HELP)}
       </dl>
       {m?.intent && m.intent !== node.intent && (
-        <p className="text-[11px] text-amber-400">
+        <p className="text-xs text-warning">
           Keyword data says this search is {INTENT_LABELS[m.intent].toLowerCase()}.{' '}
           <button type="button" onClick={() => useMapStore.getState().updateNode(node.id, { intent: m.intent! })} className="font-semibold underline">
             Use that intent
           </button>
         </p>
       )}
-      {m?.fetchedAt && <p className="text-[11px] text-muted-foreground">Fetched {m.fetchedAt.slice(0, 10)}.</p>}
-      {!ai?.data && !m && <p className="text-[11px] text-muted-foreground">Type numbers into the Table view, or import a keyword list with volumes.</p>}
+      {m?.fetchedAt && <p className="text-xs text-muted-foreground">Fetched {m.fetchedAt.slice(0, 10)}.</p>}
+      {!ai?.data && !m && <p className="text-xs text-muted-foreground">Type numbers into the Table view, or import a keyword list with volumes.</p>}
       {overlaps.length > 0 && (
-        <div className="rounded-md border border-amber-400/40 p-2 text-[11px]">
-          <p className="mb-1 flex items-center gap-1 font-semibold text-amber-400">
+        <div className="rounded-md border border-warning/40 p-2 text-xs">
+          <p className="mb-1 flex items-center gap-1 font-semibold text-warning">
             <AlertTriangle className="h-3 w-3" aria-hidden="true" />
             May compete in search with:
           </p>
@@ -164,14 +164,14 @@ export function BriefSection({ node }: { node: MapNode }) {
       )}
       {!b && !busy && (
         <div className="space-y-2">
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             {ai?.ai
               ? `An outline, questions, entities and title ideas for this page, written from the map${ai.data ? ' and the pages ranking now' : ''}.`
               : 'AI briefs aren’t set up here, but you can download this page’s details as a starting brief.'}
           </p>
           <div className="flex flex-wrap gap-2">
             {ai?.ai && (
-              <button type="button" onClick={() => void generateBrief(node.id)} className={cn(small, 'border-primary/40 text-primary hover:bg-primary/10')}>
+              <button type="button" onClick={() => void generateBrief(node.id)} className={small}>
                 <Sparkles className="h-3 w-3" aria-hidden="true" />
                 Generate brief
               </button>
@@ -208,7 +208,7 @@ export function BriefSection({ node }: { node: MapNode }) {
               <ol className="space-y-1">
                 {b.outline.map((s, i) => (
                   <li key={i} className={cn(s.level === 3 && 'pl-4')}>
-                    <span className="mr-1 font-mono text-[10px] text-muted-foreground">H{s.level}</span>
+                    <span className="mr-1 tabular-nums text-[11px] text-muted-foreground">H{s.level}</span>
                     <span className="font-medium">{s.heading}</span>
                     {s.notes && <span className="block text-muted-foreground">{s.notes}</span>}
                   </li>
@@ -253,7 +253,7 @@ export function BriefSection({ node }: { node: MapNode }) {
               </ol>
             </div>
           )}
-          <div className="flex items-center justify-between gap-2 text-[11px] text-muted-foreground">
+          <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
             <span>Written {b.generatedAt.slice(0, 10)}</span>
             {ai?.ai && (
               <button type="button" disabled={busy} onClick={() => void generateBrief(node.id, true)} className={small}>
@@ -287,10 +287,10 @@ export function LinksSection({ node }: { node: MapNode }) {
         </button>
       }
     >
-      {out.length === 0 && inbound.length === 0 && <p className="text-[11px] text-muted-foreground">No links yet. “Plan all links” links every page to its parent, children, neighbours and nearest core page.</p>}
+      {out.length === 0 && inbound.length === 0 && <p className="text-xs text-muted-foreground">No links yet. “Plan all links” links every page to its parent, children, neighbours and nearest core page.</p>}
       {out.length > 0 && (
         <div>
-          <p className="mb-1 text-[11px] font-medium text-muted-foreground">Links from this page ({out.length})</p>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Links from this page ({out.length})</p>
           <ul className="space-y-1 text-xs">
             {out.map(l => (
               <li key={l.to} className="flex items-start gap-1">
@@ -298,7 +298,7 @@ export function LinksSection({ node }: { node: MapNode }) {
                   <button type="button" onClick={() => select(l.to)} className="text-left hover:underline">
                     {doc.nodes[l.to].title}
                   </button>
-                  <span className="block text-[11px] text-muted-foreground">
+                  <span className="block text-xs text-muted-foreground">
                     “{l.anchor}”, {LINK_KIND_LABELS[l.kind].toLowerCase()}
                   </span>
                 </span>
@@ -312,7 +312,7 @@ export function LinksSection({ node }: { node: MapNode }) {
       )}
       {inbound.length > 0 && (
         <div>
-          <p className="mb-1 text-[11px] font-medium text-muted-foreground">Links to this page ({inbound.length})</p>
+          <p className="mb-1 text-xs font-medium text-muted-foreground">Links to this page ({inbound.length})</p>
           <ul className="space-y-0.5 text-xs">
             {inbound.map(l => (
               <li key={l.from}>
@@ -325,7 +325,7 @@ export function LinksSection({ node }: { node: MapNode }) {
         </div>
       )}
       <div>
-        <label htmlFor={addId} className="mb-1 block text-[11px] font-medium text-muted-foreground">
+        <label htmlFor={addId} className="mb-1 block text-xs font-medium text-muted-foreground">
           Add a link to
         </label>
         <select
@@ -361,10 +361,10 @@ export function PerformanceSection({ node }: { node: MapNode }) {
       <th scope="row" className="py-0.5 pr-2 text-left font-normal text-muted-foreground">
         {label}
       </th>
-      <td className="font-mono">{s.clicks.toLocaleString('en-GB')}</td>
-      <td className="font-mono">{s.impressions.toLocaleString('en-GB')}</td>
-      <td className="font-mono">{(s.ctr * 100).toFixed(1)}%</td>
-      <td className="font-mono">{s.position.toFixed(1)}</td>
+      <td className="tabular-nums">{s.clicks.toLocaleString('en-GB')}</td>
+      <td className="tabular-nums">{s.impressions.toLocaleString('en-GB')}</td>
+      <td className="tabular-nums">{(s.ctr * 100).toFixed(1)}%</td>
+      <td className="tabular-nums">{s.position.toFixed(1)}</td>
     </tr>
   );
   return (
@@ -385,7 +385,7 @@ export function PerformanceSection({ node }: { node: MapNode }) {
         </tbody>
       </table>
       {reason && (
-        <p className="text-[11px] text-amber-400">
+        <p className="text-xs text-warning">
           {REFRESH_LABELS[reason]}.{' '}
           {node.status !== 'refresh' && (
             <button type="button" onClick={() => useMapStore.getState().updateNode(node.id, { status: 'refresh' })} className="font-semibold underline">
@@ -394,7 +394,7 @@ export function PerformanceSection({ node }: { node: MapNode }) {
           )}
         </p>
       )}
-      <p className="text-[11px] text-muted-foreground">Imported {p.importedAt.slice(0, 10)}.</p>
+      <p className="text-xs text-muted-foreground">Imported {p.importedAt.slice(0, 10)}.</p>
     </Section>
   );
 }

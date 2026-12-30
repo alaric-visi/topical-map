@@ -29,22 +29,20 @@ import { cn } from './utils';
 const MAX_URLS = 5000;
 const SHOW = 100;
 const small =
-  'inline-flex items-center gap-1.5 rounded-md border border-border px-2 py-1 text-xs text-foreground hover:bg-muted disabled:pointer-events-none disabled:opacity-40';
+  'inline-flex items-center gap-1.5 rounded-full border border-input px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-card disabled:pointer-events-none disabled:opacity-40';
 
 const select = (id: string) => useUiStore.getState().select(id, { openPanel: true });
 const toast = (message: string) => useUiStore.getState().showToast({ message });
 
 function Block({ title, intro, children, action }: { title: string; intro: ReactNode; children: ReactNode; action?: ReactNode }) {
   return (
-    <section className="space-y-3">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div>
-          <h3 className="text-base font-semibold text-foreground">{title}</h3>
-          <p className="max-w-2xl text-xs text-muted-foreground">{intro}</p>
-        </div>
+    <section className="grid gap-x-12 gap-y-5 border-t border-foreground/80 pt-5 xl:grid-cols-[17rem_minmax(0,1fr)]">
+      <div className="space-y-3">
+        <h3 className="text-2xl font-medium leading-7 tracking-[-0.02em] text-foreground">{title}</h3>
+        <p className="max-w-prose text-[13px] leading-relaxed text-muted-foreground">{intro}</p>
         {action}
       </div>
-      {children}
+      <div className="min-w-0 space-y-4">{children}</div>
     </section>
   );
 }
@@ -58,7 +56,7 @@ function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange:
           type="button"
           aria-pressed={value === t.id}
           onClick={() => onChange(t.id)}
-          className={cn('rounded-md px-2.5 py-1 text-xs font-medium', value === t.id ? 'bg-primary text-primary-foreground' : 'border border-border text-muted-foreground hover:text-foreground')}
+          className={cn('rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors', value === t.id ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground')}
         >
           {t.label}
         </button>
@@ -69,7 +67,7 @@ function Tabs<T extends string>({ value, onChange, tabs }: { value: T; onChange:
 
 function UrlLink({ url }: { url: string }) {
   return (
-    <a href={url} target="_blank" rel="noreferrer noopener" className="inline-flex min-w-0 items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground">
+    <a href={url} target="_blank" rel="noreferrer noopener" className="inline-flex min-w-0 max-w-full items-center gap-1 tabular-nums text-xs text-muted-foreground hover:text-foreground">
       <span className="truncate">{displayPath(url)}</span>
       <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span className="sr-only">(opens in a new tab)</span>
@@ -134,7 +132,7 @@ function SiteSource({ idPrefix, label, onLoaded, initial = '' }: { idPrefix: str
   };
 
   return (
-    <div className="space-y-2 rounded-lg border border-border p-3">
+    <div className="space-y-3 rounded-lg bg-panel p-4">
       {canFetch && (
         <Tabs
           value={mode}
@@ -173,7 +171,7 @@ function SiteSource({ idPrefix, label, onLoaded, initial = '' }: { idPrefix: str
             rows={5}
             value={text}
             onChange={e => setText(e.target.value)}
-            className="w-full resize-y rounded-md border border-input bg-background/60 p-2 font-mono text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-full resize-y rounded-md border border-input bg-card p-2 tabular-nums text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
           />
           <div className="flex flex-wrap gap-2">
             <label className={cn(buttonStyles.secondary, 'cursor-pointer')}>
@@ -320,21 +318,21 @@ function CoverageAudit({ doc, site }: { doc: TopicalMapDoc; site?: SiteSnapshot 
         </div>
       }
     >
-      <dl className="grid grid-cols-2 gap-2 text-center sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[
           ['Topics with a page', `${coverage.matches.length} of ${total}`],
           ['Not published yet', coverage.gaps.length],
           ['Pages not in the map', orphansPlain.length],
           ['Possible duplicates', coverage.orphans.length - orphansPlain.length],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-md border border-border p-2">
-            <dt className="text-[11px] text-muted-foreground">{label}</dt>
-            <dd className="font-mono text-sm text-foreground">{value}</dd>
+          <div key={label} className="rounded-lg bg-panel px-4 py-3">
+            <dt className="text-xs text-muted-foreground">{label}</dt>
+            <dd className="font-display text-2xl tracking-[-0.02em] tabular-nums text-foreground">{value}</dd>
           </div>
         ))}
       </dl>
       {coverage.notInSitemap.length > 0 && (
-        <p className="flex items-start gap-1.5 text-xs text-amber-400">
+        <p className="flex items-start gap-1.5 text-xs text-warning">
           <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           <span>
             {plural(coverage.notInSitemap.length, 'topic')} {coverage.notInSitemap.length === 1 ? 'has a URL that isn’t' : 'have URLs that aren’t'} in the sitemap:{' '}
@@ -402,10 +400,10 @@ function CoverageAudit({ doc, site }: { doc: TopicalMapDoc; site?: SiteSnapshot 
                   <button type="button" onClick={() => select(m.nodeId)} className="min-w-0 flex-1 truncate text-left text-foreground hover:underline">
                     {n.title}
                   </button>
-                  <span className="min-w-0 flex-1">
+                  <span className="flex min-w-0 flex-1">
                     <UrlLink url={m.url} />
                   </span>
-                  <span className={cn('w-16 shrink-0 text-right text-[11px]', m.score >= 0.9 ? 'text-emerald-400' : 'text-amber-400')}>
+                  <span className={cn('w-16 shrink-0 text-right text-xs', m.score >= 0.9 ? 'text-success' : 'text-warning')}>
                     {linked ? 'Linked' : m.score >= 0.9 ? 'Strong' : 'Likely'}
                   </span>
                 </li>
@@ -429,7 +427,7 @@ function CoverageAudit({ doc, site }: { doc: TopicalMapDoc; site?: SiteSnapshot 
             const p = pillarProgress(doc, pid);
             return (
               <div key={pid}>
-                <h4 className="mb-1 text-xs font-semibold text-foreground">
+                <h4 className="mb-1 text-xs font-medium text-foreground">
                   {doc.nodes[pid].title} <span className="font-normal text-muted-foreground">({p.published} of {p.total} published)</span>
                 </h4>
                 <ul className="flex flex-wrap gap-1.5">
@@ -473,7 +471,7 @@ function CoverageAudit({ doc, site }: { doc: TopicalMapDoc; site?: SiteSnapshot 
                   <UrlLink url={o.url} />
                 </span>
                 {o.closest ? (
-                  <span className="text-amber-400">
+                  <span className="text-warning">
                     Possible duplicate of{' '}
                     <button type="button" onClick={() => select(o.closest!.nodeId)} className="underline">
                       {doc.nodes[o.closest.nodeId]?.title}
@@ -496,13 +494,13 @@ function CoverageAudit({ doc, site }: { doc: TopicalMapDoc; site?: SiteSnapshot 
           </ul>
           {more(coverage.orphans.length)}
           {coverage.orphans.length > orphansPlain.length && (
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-xs text-muted-foreground">
               Possible duplicates fit a topic that already has a closer page. If both pages target the same search, merge or redirect one.
             </p>
           )}
         </div>
       )}
-      <p className="text-[11px] text-muted-foreground">Matches compare URL wording with each topic’s keyword and title (threshold {Math.round(MATCH_THRESHOLD * 100)}%).</p>
+      <p className="text-xs text-muted-foreground">Matches compare URL wording with each topic’s keyword and title (threshold {Math.round(MATCH_THRESHOLD * 100)}%).</p>
     </Block>
   );
 }
@@ -591,7 +589,7 @@ function SearchConsole({ doc }: { doc: TopicalMapDoc }) {
       {candidates.length > 0 && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold text-foreground">Refresh candidates ({candidates.length})</h4>
+            <h4 className="text-sm font-medium text-foreground">Refresh candidates ({candidates.length})</h4>
             {unmarked.length > 0 && (
               <button
                 type="button"
@@ -620,15 +618,15 @@ function SearchConsole({ doc }: { doc: TopicalMapDoc }) {
                   <button type="button" onClick={() => select(c.id)} className="min-w-0 flex-1 truncate text-left text-foreground hover:underline">
                     {n.title}
                   </button>
-                  <span className="font-mono text-muted-foreground">
+                  <span className="tabular-nums text-muted-foreground">
                     pos. {p.position.toFixed(1)} · {p.impressions.toLocaleString('en-GB')} impr. · {(p.ctr * 100).toFixed(1)}% CTR
                   </span>
-                  <span className="w-full text-[11px] text-amber-400 sm:w-auto">{REFRESH_LABELS[c.reason]}</span>
+                  <span className="w-full text-xs text-warning sm:w-auto">{REFRESH_LABELS[c.reason]}</span>
                 </li>
               );
             })}
           </ul>
-          <p className="text-[11px] text-muted-foreground">
+          <p className="text-xs text-muted-foreground">
             Rules: pages with at least 100 impressions at an average position of 5–20, or in the top 4 with under half the typical click-through rate for that position.
           </p>
         </div>
@@ -637,7 +635,7 @@ function SearchConsole({ doc }: { doc: TopicalMapDoc }) {
       {result && result.unmatchedQueries.length > 0 && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h4 className="text-sm font-semibold text-foreground">Queries no topic targets ({result.unmatchedQueries.length})</h4>
+            <h4 className="text-sm font-medium text-foreground">Queries no topic targets ({result.unmatchedQueries.length})</h4>
             <button type="button" disabled={!picked.size} onClick={sendQueries} className={small}>
               Group {plural(picked.size, 'query', 'queries')} into pages
             </button>
@@ -659,13 +657,13 @@ function SearchConsole({ doc }: { doc: TopicalMapDoc }) {
                   }
                 />
                 <span className="flex-1">{q.key}</span>
-                <span className="font-mono text-muted-foreground">
+                <span className="tabular-nums text-muted-foreground">
                   {q.stats.impressions.toLocaleString('en-GB')} impr. · pos. {q.stats.position.toFixed(1)}
                 </span>
               </li>
             ))}
           </ul>
-          <p className="text-[11px] text-muted-foreground">These already earn impressions, so a page aimed at them has a head start. The top 20 are ticked.</p>
+          <p className="text-xs text-muted-foreground">These already earn impressions, so a page aimed at them has a head start. The top 20 are ticked.</p>
         </div>
       )}
     </Block>
@@ -687,9 +685,9 @@ function CompetitorCard({ doc, site }: { doc: TopicalMapDoc; site: SiteSnapshot 
     track('competitor_gaps_sent', { count: phrases.length });
   };
   return (
-    <div className="space-y-2 rounded-lg border border-border p-3">
+    <div className="space-y-3 rounded-lg bg-panel p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h4 className="text-sm font-semibold text-foreground">{site.origin}</h4>
+        <h4 className="text-sm font-medium text-foreground">{site.origin}</h4>
         <button type="button" onClick={() => useAuditStore.getState().removeCompetitor(doc.id, site.origin)} className={small} aria-label={`Remove ${site.origin}`}>
           <X className="h-3 w-3" aria-hidden="true" />
           Remove
@@ -719,7 +717,7 @@ function CompetitorCard({ doc, site }: { doc: TopicalMapDoc; site: SiteSnapshot 
                         })
                       }
                     />
-                    <button type="button" aria-expanded={open === g.folder} onClick={() => setOpen(open === g.folder ? null : g.folder)} className="flex-1 text-left font-mono">
+                    <button type="button" aria-expanded={open === g.folder} onClick={() => setOpen(open === g.folder ? null : g.folder)} className="flex-1 text-left tabular-nums">
                       {g.folder} <span className="font-sans text-muted-foreground">({g.urls.length})</span>
                     </button>
                   </div>
@@ -753,7 +751,7 @@ function CompetitorCard({ doc, site }: { doc: TopicalMapDoc; site: SiteSnapshot 
           <button type="button" disabled={!picked.size} onClick={send} className={small}>
             Group {plural(picked.size, 'page')} into topics
           </button>
-          <p className="text-[11px] text-muted-foreground">Their page names become keywords in the keyword import, where you can group them, check volumes and place them.</p>
+          <p className="text-xs text-muted-foreground">Their page names become keywords in the keyword import, where you can group them, check volumes and place them.</p>
         </>
       )}
       {c.yoursOnly.length > 0 && (
@@ -810,10 +808,10 @@ export default function AuditView() {
   const audit = useAuditStore(s => s.byDoc[doc.id]) ?? EMPTY_AUDIT;
   const saved = useAuditStore(s => s.saved);
   return (
-    <div className="h-full overflow-auto px-4 py-6">
-      <div className="mx-auto max-w-4xl space-y-10">
+    <div className="h-full overflow-auto px-5 pb-12 pt-4">
+      <div className="max-w-6xl space-y-16">
         {!saved && (
-          <p role="status" className="rounded-md border border-amber-400/40 p-2 text-xs text-amber-400">
+          <p role="status" className="rounded-md border border-warning/40 p-2 text-xs text-warning">
             These sitemaps are too large to keep in your browser’s storage, so they’ll be gone after a reload. Your map is unaffected.
           </p>
         )}

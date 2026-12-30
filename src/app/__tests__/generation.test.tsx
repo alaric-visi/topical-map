@@ -207,7 +207,7 @@ describe('expanding a branch', () => {
     const before = doc().nodes[pillarId].childIds.length;
     fireEvent.click(screen.getByText('Buying'));
     const panel = screen.getByRole('complementary', { name: 'Topic details' });
-    fireEvent.click(within(panel).getByText('Add clusters with AI'));
+    fireEvent.click(within(panel).getByText('AI clusters'));
     await waitFor(() => expect(doc().nodes[pillarId].childIds.length).toBeGreaterThan(before));
     expect(screen.getByText(/The AI service is busy right now\. Adding template clusters instead\./)).toBeTruthy();
   });

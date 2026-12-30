@@ -88,22 +88,22 @@ export const PRIORITY_LABELS: Record<Priority, string> = { 1: 'High', 2: 'Medium
 
 // Explicit colours (not theme classes) so exported SVG and PNG files keep them.
 export const INTENT_COLORS: Record<IntentType, string> = {
-  informational: '#60a5fa',
-  navigational: '#fbbf24',
-  commercial: '#34d399',
-  transactional: '#fb7185',
+  informational: '#3d6db5',
+  navigational: '#a87b14',
+  commercial: '#2e8b63',
+  transactional: '#f0561d',
 };
 
 export const STATUS_COLORS: Record<NodeStatus, string> = {
-  idea: '#94a3b8',
-  planned: '#a78bfa',
-  briefed: '#60a5fa',
-  writing: '#fbbf24',
-  published: '#34d399',
-  refresh: '#fb7185',
+  idea: '#8c8c8c',
+  planned: '#7f6bb8',
+  briefed: '#3d6db5',
+  writing: '#a87b14',
+  published: '#2e8b63',
+  refresh: '#f0561d',
 };
 
-export const SECTION_COLORS: Record<Section, string> = { core: '#f59e0b', outer: '#38bdf8' };
+export const SECTION_COLORS: Record<Section, string> = { core: '#f0561d', outer: '#3d6db5' };
 
 // ---------------------------------------------------------------------------
 // Types

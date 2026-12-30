@@ -109,7 +109,7 @@ export function ImportDialog() {
             }}
             rows={8}
             placeholder={'Coffee\n  Brewing methods\n    French press\n    Pour over\n  Coffee beans'}
-            className="w-full resize-y rounded-md border border-input bg-background/60 p-2 font-mono text-xs text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:ring-1 focus:ring-primary/50"
+            className="w-full resize-y rounded-md border border-input bg-card p-2 tabular-nums text-xs text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -131,7 +131,7 @@ export function ImportDialog() {
           role="status"
           className={cn(
             'text-xs',
-            status.tone === 'error' ? 'text-destructive' : status.tone === 'ok' ? 'text-emerald-400' : 'text-muted-foreground'
+            status.tone === 'error' ? 'text-destructive' : status.tone === 'ok' ? 'text-success' : 'text-muted-foreground'
           )}
         >
           {status.text}
@@ -208,10 +208,10 @@ export function ShareDialog() {
         readOnly
         value={url}
         onFocus={e => e.currentTarget.select()}
-        className="w-full rounded-md border border-input bg-background/60 px-2.5 py-1.5 font-mono text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
+        className="w-full rounded-md border border-input bg-card px-2.5 py-1.5 tabular-nums text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
       />
       {url.length > LONG_LINK_CHARS && (
-        <p className="mt-2 text-xs text-amber-400">
+        <p className="mt-2 text-xs text-warning">
           This link is {url.length.toLocaleString()} characters long, and some apps cut long links short. For large maps, export JSON and send the file instead.
         </p>
       )}
@@ -294,7 +294,7 @@ export function ShortcutsDialog() {
         {SHORTCUTS.map(([keys, what]) => (
           <div key={keys} className="contents">
             <dt>
-              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-xs">{keys}</kbd>
+              <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 tabular-nums text-xs">{keys}</kbd>
             </dt>
             <dd className="text-muted-foreground">{what}</dd>
           </div>

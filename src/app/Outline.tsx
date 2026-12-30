@@ -120,7 +120,7 @@ function PendingRow({ pending, depth }: { pending: Pending; depth: number }) {
 
   return (
     <div role="treeitem" aria-level={depth + 1} aria-selected={false} style={{ paddingLeft: depth * INDENT }}>
-      <div className="flex items-center gap-1.5 rounded-md border border-dashed border-primary/50 px-1 py-1.5">
+      <div className="flex items-center gap-2 rounded-lg bg-card px-2.5 py-2 ring-1 ring-foreground">
         <Plus className="ml-0.5 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true" />
         <input
           ref={inputRef}
@@ -131,9 +131,9 @@ function PendingRow({ pending, depth }: { pending: Pending; depth: number }) {
           aria-label={`New ${type} topic`}
           aria-describedby="pending-help"
           placeholder={`New ${type} topic`}
-          className="min-w-0 flex-1 bg-transparent font-mono text-sm text-foreground outline-none placeholder:text-muted-foreground/50"
+          className="min-w-0 flex-1 bg-transparent tabular-nums text-sm text-foreground outline-none placeholder:text-muted-foreground"
         />
-        <span id="pending-help" className="hidden shrink-0 text-[10px] text-muted-foreground/70 md:inline">
+        <span id="pending-help" className="hidden shrink-0 text-[11px] text-muted-foreground md:inline">
           Enter to add, Tab to indent, Esc to finish
         </span>
       </div>
@@ -168,10 +168,10 @@ function DragPreview({ id }: { id: string }) {
   if (!node) return null;
   const below = collectSubtree(doc, id).length - 1;
   return (
-    <div className="flex items-center gap-2 rounded-md border border-primary/60 bg-card px-2 py-1.5 text-sm text-foreground shadow-2xl">
+    <div className="flex items-center gap-2 theme-ink rounded-lg bg-background px-3 py-2 text-sm text-foreground shadow-dialog">
       <GripVertical className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true" />
       <span className="max-w-[20rem] truncate">{node.title}</span>
-      {below > 0 && <span className="rounded bg-muted px-1.5 text-[10px] text-muted-foreground">+{below}</span>}
+      {below > 0 && <span className="rounded bg-muted px-1.5 text-[11px] text-muted-foreground">+{below}</span>}
     </div>
   );
 }
@@ -390,7 +390,7 @@ export default function Outline({ emptyState }: { emptyState: ReactNode }) {
           }}
           onKeyDown={onKeyDown}
           onPaste={onPaste}
-          className="space-y-0.5 rounded-md outline-none focus-visible:ring-1 focus-visible:ring-primary/50"
+          className="border-t border-foreground/80 outline-none"
         >
           {rows}
         </div>
@@ -401,7 +401,7 @@ export default function Outline({ emptyState }: { emptyState: ReactNode }) {
       {filtering && items.length === 0 && (
         <p className="py-8 text-center text-sm text-muted-foreground">
           No topics match.{' '}
-          <button onClick={() => useUiStore.getState().clearFilters()} className="font-semibold text-primary hover:underline">
+          <button onClick={() => useUiStore.getState().clearFilters()} className="font-medium text-accent hover:underline">
             Clear search and filters
           </button>
         </p>
@@ -409,7 +409,7 @@ export default function Outline({ emptyState }: { emptyState: ReactNode }) {
       {!pending && (
         <button
           onClick={startPendingRoot}
-          className="mt-2 flex w-full items-center gap-2 rounded-md border border-dashed border-border/60 px-2 py-1.5 text-left font-mono text-sm text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
+          className="mt-4 inline-flex items-center gap-2 rounded-full border border-input px-4 py-2 text-left text-sm font-medium text-foreground transition-colors hover:border-foreground"
         >
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           Add a pillar topic

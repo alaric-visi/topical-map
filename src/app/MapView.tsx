@@ -24,13 +24,15 @@ import { track } from './analytics';
 import Menu from './Menu';
 
 const ROOT_ID = '__root__';
-const LABEL_COLOR = '#fcfdff';
-const LABEL_MUTED = '#a1a4a5';
-const HALO_COLOR = '#000000';
-const PILL_BG = '#0d0d10';
-const PILL_BORDER = 'rgba(255, 255, 255, 0.14)';
-const EXPORT_BACKGROUND = '#08080a';
-const FONT = 'Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
+// Literal colours, not CSS variables: the SVG and PNG exports have no stylesheet.
+const INK = '#202020';
+const LABEL_COLOR = INK;
+const LABEL_MUTED = '#4d4d4d';
+const CANVAS = '#ededed';
+const PILL_BG = '#ffffff';
+const EDGE = '#a9a9a9';
+const LINK_COLOR = '#816729';
+const FONT = '"Host Grotesk", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif';
 const RING_GAP = 128;
 
 interface Datum {
@@ -45,8 +47,8 @@ interface Pos {
   y: number;
 }
 
-const FONT_SIZE = [13.5, 12.5, 11.5, 10.5];
-const BASE_RADIUS = [14, 10, 7, 4.5];
+const FONT_SIZE = [16, 13.5, 11.5, 11];
+const BASE_RADIUS = [26, 13, 6.5, 5];
 const MAX_LABEL = [32, 26, 26, 30];
 
 function truncate(s: string, max: number) {
@@ -124,7 +126,7 @@ function edgePath(a: Pos, b: Pos): string {
 }
 
 function estimateLabelWidth(text: string, fontSize: number): number {
-  return Math.max(36, text.length * fontSize * 0.56 + 14);
+  return Math.max(36, text.length * fontSize * 0.52 + 16);
 }
 
 function Legend({ colorBy }: { colorBy: ColorBy }) {
@@ -135,7 +137,7 @@ function Legend({ colorBy }: { colorBy: ColorBy }) {
         ? SECTIONS.map(s => [SECTION_COLORS[s], SECTION_LABELS[s]])
         : INTENTS.map(i => [INTENT_COLORS[i], INTENT_LABELS[i]]);
   return (
-    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-muted-foreground" aria-label="Colour key">
+    <ul className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-label="Colour key">
       {entries.map(([color, label]) => (
         <li key={label} className="flex items-center gap-1.5">
           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} aria-hidden="true" />
@@ -147,7 +149,7 @@ function Legend({ colorBy }: { colorBy: ColorBy }) {
 }
 
 const toolButton =
-  'inline-flex items-center gap-1 rounded-md border border-border bg-card p-1.5 text-muted-foreground transition-all hover:border-white/20 hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50';
+  'inline-flex items-center gap-1 rounded-full p-2 text-foreground transition-colors hover:bg-muted';
 
 interface DragState {
   id: string;
@@ -388,13 +390,12 @@ export default function MapView() {
     clone.removeAttribute('style');
     clone.querySelector('[data-zoom-layer]')?.removeAttribute('transform');
     clone.querySelectorAll('[data-selection-ring]').forEach(el => el.remove());
-    clone.querySelector('[data-dot-grid]')?.remove();
     const bg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
     bg.setAttribute('x', String(b.minX));
     bg.setAttribute('y', String(b.minY));
     bg.setAttribute('width', String(b.width));
     bg.setAttribute('height', String(b.height));
-    bg.setAttribute('fill', EXPORT_BACKGROUND);
+    bg.setAttribute('fill', CANVAS);
     clone.insertBefore(bg, clone.firstChild);
     return new XMLSerializer().serializeToString(clone);
   };
@@ -440,19 +441,15 @@ export default function MapView() {
     return false;
   };
 
-  const gridStep = Math.max(24, 32 * transform.k);
-  const gridX = ((transform.x % gridStep) + gridStep) % gridStep;
-  const gridY = ((transform.y % gridStep) + gridStep) % gridStep;
-
   return (
-    <div className="flex h-full min-h-0 flex-1 flex-col bg-background">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border bg-panel/60 px-4 py-2 flex-shrink-0">
+    <div className="flex h-full min-h-0 flex-1 flex-col">
+      <div className="flex flex-wrap items-center gap-2 flex-shrink-0 px-5 pb-3">
         <label className="flex items-center gap-1.5 text-xs text-muted-foreground">
           Colour by
           <select
             value={colorBy}
             onChange={e => useUiStore.getState().setColorBy(e.target.value as ColorBy)}
-            className="rounded-md border border-input bg-card px-2 py-1 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
+            className="rounded-full border border-input bg-card px-3 py-1.5 text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary/50"
           >
             <option value="intent">Search intent</option>
             <option value="status">Status</option>
@@ -497,7 +494,7 @@ export default function MapView() {
 
       <div
         ref={containerRef}
-        className="relative flex-1 min-h-0 w-full overflow-hidden"
+        className="relative mx-3 min-h-0 flex-1 overflow-hidden rounded-xl bg-panel"
         style={size.h ? { height: `${size.h}px`, minHeight: `${size.h}px` } : undefined}
       >
         <svg
@@ -509,34 +506,11 @@ export default function MapView() {
           aria-label="Interactive knowledge graph of all topics. Drag nodes to rearrange, scroll to zoom, or click a topic to edit it."
           style={{ color: LABEL_COLOR, width: size.w ? `${size.w}px` : '100%', height: size.h ? `${size.h}px` : '100%' }}
         >
-          <defs>
-            <pattern
-              id="kg-dot-grid"
-              x={gridX}
-              y={gridY}
-              width={gridStep}
-              height={gridStep}
-              patternUnits="userSpaceOnUse"
-            >
-              <circle cx={1} cy={1} r={1} fill="rgba(255, 255, 255, 0.085)" />
-            </pattern>
-            <filter id="kg-node-glow" x="-60%" y="-60%" width="220%" height="220%">
-              <feGaussianBlur stdDeviation="4" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-          </defs>
-
-          {/* Subtle graph dot grid */}
-          <rect data-dot-grid="" width="100%" height="100%" fill="url(#kg-dot-grid)" pointerEvents="none" />
-
           <g data-zoom-layer="" transform={transform.toString()} fontFamily={FONT}>
-            {/* Subtle concentric guide rings around origin */}
-            <g fill="none" stroke="rgba(255, 255, 255, 0.045)" strokeDasharray="3 6" pointerEvents="none">
-              <circle r={RING_GAP} />
+            {/* One tonal disc per ring of the hierarchy */}
+            <g fill="#ffffff" fillOpacity={0.35} pointerEvents="none">
               <circle r={RING_GAP * 2} />
+              <circle r={RING_GAP} />
             </g>
 
             {/* Hierarchy edges */}
@@ -551,14 +525,14 @@ export default function MapView() {
                 const edgeDim =
                   (activeFocusId && !edgeActive) ||
                   (filtering && l.target.data.node && !nodeMatches(l.target.data.node, filters));
-                const targetColor = l.target.data.node ? colorFor(l.target.data.node, colorBy) : '#fcfdff';
+                const targetColor = l.target.data.node ? colorFor(l.target.data.node, colorBy) : INK;
                 return (
                   <path
                     key={`${l.source.data.id}-${l.target.data.id}`}
                     d={edgePath(a, b)}
-                    stroke={edgeActive ? targetColor : 'rgba(255, 255, 255, 0.2)'}
-                    strokeWidth={edgeActive ? 1.8 : l.target.depth <= 2 ? 1.4 : 1}
-                    strokeOpacity={edgeDim ? 0.12 : edgeActive ? 0.85 : 0.75}
+                    stroke={edgeActive ? targetColor : EDGE}
+                    strokeWidth={l.target.depth <= (layout.singlePillar ? 2 : 1) ? 4 : edgeActive ? 2 : 1.4}
+                    strokeOpacity={edgeDim ? 0.25 : 1}
                     className="transition-opacity duration-150"
                   />
                 );
@@ -579,10 +553,10 @@ export default function MapView() {
                     <path
                       key={`il-${idx}-${link.from}-${link.to}`}
                       d={edgePath(a, b)}
-                      stroke={edgeActive ? '#7bd0ff' : 'rgba(123, 208, 255, 0.28)'}
+                      stroke={LINK_COLOR}
                       strokeWidth={edgeActive ? 1.5 : 1}
                       strokeDasharray="4 4"
-                      strokeOpacity={edgeDim ? 0.08 : 0.8}
+                      strokeOpacity={edgeDim ? 0.08 : edgeActive ? 1 : 0.45}
                     />
                   );
                 })}
@@ -599,7 +573,7 @@ export default function MapView() {
               const isCluster = level === 1;
               const node = p.data.node;
               const r = radiusFor(level, node?.metrics?.volume);
-              const color = node ? colorFor(node, colorBy) : '#fcfdff';
+              const color = node ? colorFor(node, colorBy) : INK;
               const dim = isNodeDimmed(id, node);
               const selected = id === selectedId;
               const hovered = id === hoveredId || id === draggingId;
@@ -629,8 +603,8 @@ export default function MapView() {
                       data-selection-ring={selected ? '' : undefined}
                       r={r + (isHub ? 6 : 5)}
                       fill="none"
-                      stroke={selected ? '#ffffff' : color}
-                      strokeOpacity={selected ? 0.95 : 0.45}
+                      stroke={selected ? INK : color}
+                      strokeOpacity={selected ? 1 : 0.35}
                       strokeWidth={selected ? 2 : 1.5}
                     />
                   )}
@@ -638,10 +612,9 @@ export default function MapView() {
                   {/* Main node orb */}
                   <circle
                     r={r}
-                    fill={isHub || isCluster ? color : HALO_COLOR}
+                    fill={isHub || isCluster ? color : CANVAS}
                     stroke={color}
-                    strokeWidth={isHub || isCluster ? 0 : 1.8}
-                    filter={isHub || hovered || selected ? 'url(#kg-node-glow)' : undefined}
+                    strokeWidth={isHub || isCluster ? 0 : 2.5}
                   />
 
                   {/* Always-horizontal readable label (pill badge for hubs & clusters) */}
@@ -654,8 +627,8 @@ export default function MapView() {
                         height={pillH}
                         rx={pillH / 2}
                         fill={PILL_BG}
-                        stroke={hovered || selected ? color : PILL_BORDER}
-                        strokeWidth={1}
+                        stroke={selected ? INK : hovered ? color : 'none'}
+                        strokeWidth={1.5}
                       />
                       <text
                         x={0}
@@ -663,7 +636,7 @@ export default function MapView() {
                         dy="0.32em"
                         textAnchor="middle"
                         fontSize={fontSize}
-                        fontWeight={isHub ? 600 : 500}
+                        fontWeight={500}
                         fill={LABEL_COLOR}
                       >
                         {label}
@@ -677,7 +650,7 @@ export default function MapView() {
                       fontSize={fontSize}
                       fontWeight={hovered || selected ? 600 : 400}
                       fill={hovered || selected ? LABEL_COLOR : LABEL_MUTED}
-                      stroke={HALO_COLOR}
+                      stroke={CANVAS}
                       strokeWidth={4}
                       paintOrder="stroke"
                     >

@@ -13,6 +13,7 @@ const doc = () => useMapStore.getState().doc;
 const titles = (ids = doc().rootIds): unknown => ids.map(id => [doc().nodes[id].title, titles(doc().nodes[id].childIds)]);
 const row = (title: string) => screen.getAllByRole('treeitem').find(r => r.getAttribute('aria-label')?.startsWith(title + '.'))!;
 const key = (k: string, opts: Record<string, unknown> = {}) => fireEvent.keyDown(document.activeElement!, { key: k, ...opts });
+const openTab = (panel: HTMLElement, name: RegExp) => fireEvent.click(within(panel).getByRole('tab', { name }));
 
 function reset() {
   localStorage.clear();
@@ -158,12 +159,14 @@ describe('detail panel', () => {
     await generate('tea');
     fireEvent.click(row('What Is Tea'));
     const panel = screen.getByRole('complementary', { name: 'Topic details' });
+    openTab(panel, /^SEO/);
     const kw = within(panel).getByLabelText('Target keyword');
     fireEvent.focus(kw);
     fireEvent.change(kw, { target: { value: 'what is tea' } });
     fireEvent.blur(kw);
     const id = doc().nodes[doc().rootIds[0]].childIds[0];
     expect(doc().nodes[id].targetKeyword).toBe('what is tea');
+    openTab(panel, /^Details/);
     fireEvent.click(within(panel).getByText('Use “what-is-tea”'));
     expect(doc().nodes[id].slug).toBe('what-is-tea');
     fireEvent.change(within(panel).getByLabelText('Status'), { target: { value: 'writing' } });
@@ -282,7 +285,15 @@ describe('map view', () => {
     fireEvent.change(screen.getByLabelText('Colour by'), { target: { value: 'status' } });
     expect(screen.getByLabelText('Colour key').textContent).toContain('Needs refresh');
     const target = Array.from(nodes).find(n => n.querySelector('title')?.textContent === 'Best Tea Tools')!;
-    fireEvent.click(target);
+    // Dragging a topic moves it without opening it; a press and release opens it.
+    const before = target.getAttribute('transform');
+    fireEvent.pointerDown(target, { button: 0, clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(target, { clientX: 40, clientY: 0 });
+    fireEvent.pointerUp(target);
+    expect(target.getAttribute('transform')).not.toBe(before);
+    expect(screen.queryByRole('complementary')).toBeNull();
+    fireEvent.pointerDown(target, { button: 0 });
+    fireEvent.pointerUp(target);
     expect(screen.getByRole('complementary', { name: 'Topic details' })).toBeTruthy();
     expect(within(screen.getByRole('complementary')).getByLabelText('Title')).toHaveProperty('value', 'Best Tea Tools');
   });

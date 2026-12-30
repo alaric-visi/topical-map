@@ -73,7 +73,7 @@ export default function Dialog({ open, onClose, title, description, children, fo
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
-      <div className="absolute inset-0 bg-black/75 backdrop-blur-sm" onClick={onClose} aria-hidden="true" />
+      <div className="absolute inset-0 bg-[#202020]/45" onClick={onClose} aria-hidden="true" />
       <div
         ref={dialogRef}
         role="dialog"
@@ -81,15 +81,15 @@ export default function Dialog({ open, onClose, title, description, children, fo
         aria-labelledby={titleId}
         aria-describedby={description ? descId : undefined}
         className={cn(
-          'relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-xl border border-white/15 bg-panel text-foreground shadow-dialog sm:rounded-[10px]',
+          'relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-t-xl bg-background text-foreground shadow-dialog sm:rounded-xl',
           size === 'sm' && 'sm:max-w-sm',
           size === 'md' && 'sm:max-w-lg',
           size === 'lg' && 'sm:max-w-2xl'
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-border bg-white/[0.02] px-5 py-4">
+        <div className="flex items-start justify-between gap-4 px-6 pb-3 pt-6">
           <div>
-            <h2 id={titleId} className="text-base font-semibold">
+            <h2 id={titleId} className="text-2xl font-medium leading-7 tracking-[-0.02em]">
               {title}
             </h2>
             {description && (
@@ -102,24 +102,24 @@ export default function Dialog({ open, onClose, title, description, children, fo
             ref={closeRef}
             onClick={onClose}
             aria-label="Close"
-            className="rounded p-1 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50"
+            className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
-        {children && <div className="overflow-y-auto px-5 py-4">{children}</div>}
-        {footer && <div className="flex flex-wrap justify-end gap-2 border-t border-border px-5 py-3">{footer}</div>}
+        {children && <div className="overflow-y-auto px-6 py-3">{children}</div>}
+        {footer && <div className="flex flex-wrap justify-end gap-2 px-6 pb-6 pt-4">{footer}</div>}
       </div>
     </div>,
     document.body
   );
 }
 
+const button =
+  'inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-40';
+
 export const buttonStyles = {
-  primary:
-    'rounded-md bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90 disabled:pointer-events-none disabled:opacity-40',
-  secondary:
-    'rounded-md border border-border px-3 py-1.5 text-sm text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40',
-  danger:
-    'rounded-md bg-destructive px-3 py-1.5 text-sm font-semibold text-destructive-foreground transition-colors hover:bg-destructive/90',
+  primary: `${button} bg-primary text-primary-foreground hover:bg-signal hover:text-signal-foreground`,
+  secondary: `${button} border border-input text-foreground hover:border-foreground`,
+  danger: `${button} bg-destructive text-destructive-foreground hover:bg-destructive/90`,
 };

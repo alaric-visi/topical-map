@@ -2,7 +2,7 @@ import { ReactNode, useEffect, useId, useRef, useState } from 'react';
 import { cn } from './utils';
 
 export const inputClass =
-  'w-full rounded-md border border-input bg-background/60 px-2.5 py-1.5 text-sm text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus:ring-1 focus:ring-primary/50';
+  'w-full rounded-md border border-input bg-card px-2.5 py-1.5 text-sm text-foreground transition-colors placeholder:text-muted-foreground hover:border-muted-foreground focus:border-foreground focus:outline-none focus:ring-1 focus:ring-foreground';
 
 export const splitLines = (v: string) => v.split('\n').map(s => s.trim()).filter(Boolean);
 
@@ -96,7 +96,7 @@ export function TextField({ label, value, onCommit, hint, placeholder, multiline
         />
       )}
       {hint && (
-        <p id={hintId} className="mt-1 text-[11px] leading-snug text-muted-foreground/80">
+        <p id={hintId} className="mt-1 text-xs leading-snug text-muted-foreground">
           {hint}
         </p>
       )}

@@ -135,13 +135,13 @@ export default function Menu({ label, items, icon, showLabel = true, align = 'en
             onKeyDown={onMenuKey}
             onClick={e => e.stopPropagation()}
             style={{ position: 'fixed', top: pos?.top ?? 0, left: pos?.left ?? 0, visibility: pos ? 'visible' : 'hidden' }}
-            className="z-[60] min-w-[12rem] max-w-[min(20rem,calc(100vw-16px))] rounded-md border border-border bg-card p-1 text-sm text-foreground shadow-xl"
+            className="z-[60] min-w-[12rem] max-w-[min(20rem,calc(100vw-16px))] rounded-lg bg-card p-1.5 text-sm text-foreground shadow-menu ring-1 ring-foreground/10"
           >
             {items.map((entry, i) => {
               if (entry.type === 'separator') return <div key={i} role="separator" className="my-1 h-px bg-border" />;
               if (entry.type === 'heading')
                 return (
-                  <div key={i} className="px-2 pb-1 pt-2 text-[11px] font-medium text-muted-foreground">
+                  <div key={i} className="px-2.5 pb-1 pt-2 text-xs font-medium text-accent">
                     {entry.label}
                   </div>
                 );
@@ -163,17 +163,17 @@ export default function Menu({ label, items, icon, showLabel = true, align = 'en
                     entry.onSelect();
                   }}
                   className={cn(
-                    'flex w-full items-center gap-2 rounded px-2 py-1.5 text-left outline-none transition-colors hover:bg-muted focus:bg-muted disabled:opacity-40',
+                    'flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left outline-none transition-colors hover:bg-muted focus:bg-muted disabled:opacity-40',
                     entry.danger && 'text-destructive'
                   )}
                 >
                   {isCheck && (
-                    <span className="flex h-3.5 w-3.5 items-center justify-center rounded-sm border border-border">
+                    <span className="flex h-3.5 w-3.5 items-center justify-center rounded-sm border border-muted-foreground">
                       {entry.checked && <Check className="h-3 w-3" aria-hidden="true" />}
                     </span>
                   )}
                   <span className="flex-1">{entry.label}</span>
-                  {entry.hint && <kbd className="font-mono text-[10px] text-muted-foreground">{entry.hint}</kbd>}
+                  {entry.hint && <kbd className="tabular-nums text-[11px] text-muted-foreground">{entry.hint}</kbd>}
                 </button>
               );
             })}

@@ -474,3 +474,13 @@ export function resolveDrop(
   }
   return { parentId: projection.parentId, afterId: null };
 }
+
+/** Outline number from the topic's place in the map: 01, 1.2, 1.2.3. */
+export function outlineNumber(doc: TopicalMapDoc, id: string): string {
+  const parts: number[] = [];
+  for (let node = doc.nodes[id]; node; node = doc.nodes[node.parentId ?? '']) {
+    const siblings = node.parentId ? doc.nodes[node.parentId]?.childIds ?? [] : doc.rootIds;
+    parts.unshift(siblings.indexOf(node.id) + 1);
+  }
+  return parts.length === 1 ? String(parts[0]).padStart(2, '0') : parts.join('.');
+}

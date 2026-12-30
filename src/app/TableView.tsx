@@ -15,7 +15,7 @@ import {
   contentTypeForDepth,
 } from './model';
 import { useMapStore, useUiStore } from './store';
-import { flattenVisible } from './tree-ops';
+import { flattenVisible, outlineNumber } from './tree-ops';
 import { SCORE_HELP, duplicatePaths, linksFrom, linksTo, priorityScore, urlPath } from './seo';
 import { useOverlaps } from './hooks';
 import { applyDataIntent, checkOverlaps, fetchKeywordData, fillEmptySlugs, generateLinkPlan, overlapLookupsNeeded } from './data';
@@ -25,9 +25,9 @@ import { cn } from './utils';
 type SortKey = 'tree' | 'title' | 'keyword' | 'volume' | 'kd' | 'cpc' | 'score' | 'clicks' | 'position' | 'intent' | 'section' | 'status' | 'path';
 
 const cellInput =
-  'w-full min-w-0 rounded border border-transparent bg-transparent px-1 py-0.5 text-xs text-foreground hover:border-border focus:border-primary/50 focus:outline-none';
+  'w-full min-w-0 rounded border border-transparent bg-transparent px-1 py-1 text-[13px] text-foreground hover:border-input focus:border-primary/50 focus:outline-none';
 const tool =
-  'flex items-center gap-1.5 rounded-md border border-border px-2.5 py-1.5 text-xs text-foreground transition-colors hover:bg-muted disabled:pointer-events-none disabled:opacity-40';
+  'inline-flex items-center gap-1.5 rounded-full border border-input px-3 py-1 text-xs font-medium text-foreground transition-colors hover:border-foreground hover:bg-card disabled:pointer-events-none disabled:opacity-40';
 
 /** A text or number cell that saves on blur or Enter and reverts on Escape. */
 function CellInput({ value, onCommit, label, numeric, placeholder }: { value: string; onCommit: (v: string) => void; label: string; numeric?: boolean; placeholder?: string }) {
@@ -55,7 +55,7 @@ function CellInput({ value, onCommit, label, numeric, placeholder }: { value: st
           e.currentTarget.blur();
         }
       }}
-      className={cn(cellInput, numeric && 'text-right font-mono')}
+      className={cn(cellInput, numeric && 'text-right tabular-nums')}
     />
   );
 }
@@ -162,7 +162,7 @@ export default function TableView() {
       <th
         scope="col"
         aria-sort={active ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none'}
-        className={cn('sticky top-0 z-10 whitespace-nowrap border-b border-border bg-card px-2 py-2 text-left font-medium text-muted-foreground', opts.numeric && 'text-right', opts.className)}
+        className={cn('sticky top-0 z-10 whitespace-nowrap border-b border-foreground/80 bg-background px-2 py-2.5 text-left font-medium text-muted-foreground', opts.numeric && 'text-right', opts.className)}
       >
         <button
           type="button"
@@ -179,7 +179,7 @@ export default function TableView() {
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-border/60 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-2 px-5 pb-3">
         <button type="button" disabled={!ai?.data || !!dataTask} onClick={() => void fetchKeywordData(scope)} className={tool} title={ai?.data ? undefined : 'Keyword data isn’t set up on this site'}>
           Fetch keyword data ({scopeLabel})
         </button>
@@ -230,17 +230,17 @@ export default function TableView() {
         </span>
       </div>
       {ai && !ai.data && (
-        <p className="border-b border-border/60 px-4 py-2 text-xs text-muted-foreground">
+        <p className="px-5 pb-3 text-xs text-muted-foreground">
           Keyword data isn’t connected on this site. You can still type volumes in, or import a keyword list with volumes from Ahrefs, Semrush or Search Console.
         </p>
       )}
 
-      <div className="min-h-0 flex-1 overflow-auto">
-        <table className="w-full border-separate border-spacing-0 text-xs">
+      <div className="min-h-0 flex-1 overflow-auto px-3">
+        <table className="w-full border-separate border-spacing-0 text-[13px]">
           <caption className="sr-only">Topics with keyword data. Column headers sort the table.</caption>
           <thead>
             <tr>
-              <th scope="col" className="sticky top-0 z-10 w-8 border-b border-border bg-card px-2 py-2">
+              <th scope="col" className="sticky top-0 z-10 w-8 border-b border-foreground/80 bg-background px-2 py-2.5">
                 <input
                   type="checkbox"
                   aria-label={allChecked ? 'Unselect all rows' : 'Select all rows'}
@@ -260,10 +260,10 @@ export default function TableView() {
               {header('section', 'Section')}
               {header('status', 'Status')}
               {header('path', 'URL', { className: 'min-w-[10rem]' })}
-              <th scope="col" className="sticky top-0 z-10 border-b border-border bg-card px-2 py-2 text-right font-medium text-muted-foreground">
+              <th scope="col" className="sticky top-0 z-10 border-b border-foreground/80 bg-background px-2 py-2.5 text-right font-medium text-muted-foreground">
                 Links
               </th>
-              <th scope="col" className="sticky top-0 z-10 w-8 border-b border-border bg-card px-2 py-2">
+              <th scope="col" className="sticky top-0 z-10 w-8 border-b border-foreground/80 bg-background px-2 py-2.5">
                 <span className="sr-only">Warnings</span>
               </th>
             </tr>
@@ -281,7 +281,7 @@ export default function TableView() {
                 ...(dupe ? [`Another page has the URL ${path}`] : []),
               ];
               return (
-                <tr key={n.id} className={cn('group hover:bg-muted/40', selectedId === n.id && 'bg-primary/[0.06]', !item.matches && 'opacity-60')}>
+                <tr key={n.id} className={cn('group hover:bg-panel', selectedId === n.id && 'theme-ink bg-background hover:bg-background [&>td:first-child]:rounded-l-lg [&>td:last-child]:rounded-r-lg', !item.matches && 'opacity-60')}>
                   <td className="border-b border-border/50 px-2 py-1">
                     <input
                       type="checkbox"
@@ -303,10 +303,11 @@ export default function TableView() {
                       onClick={() => useUiStore.getState().select(n.id, { openPanel: true })}
                       className="flex max-w-[22rem] items-center gap-1.5 text-left hover:underline"
                     >
-                      <span className={cn('shrink-0 rounded px-1 text-[9px] font-semibold uppercase', type === 'pillar' ? 'bg-primary/20 text-primary' : 'bg-muted text-muted-foreground')}>
-                        {CONTENT_TYPE_LABELS[type].slice(0, 3)}
+                      <span className="w-9 shrink-0 text-xs tabular-nums text-accent" title={CONTENT_TYPE_LABELS[type]} aria-hidden="true">
+                        {outlineNumber(doc, n.id)}
                       </span>
-                      <span className="truncate">{n.title}</span>
+                      <span className="sr-only">{CONTENT_TYPE_LABELS[type]} </span>
+                      <span className={cn('truncate', type === 'pillar' && 'font-medium')}>{n.title}</span>
                     </button>
                   </td>
                   <td className="border-b border-border/50 px-1 py-1">
@@ -326,14 +327,14 @@ export default function TableView() {
                   <td className="w-16 border-b border-border/50 px-1 py-1">
                     <CellInput numeric label={`Cost per click for ${n.title}`} value={fmt(n.metrics?.cpc, 2)} onCommit={v => setMetric(n, 'cpc', v)} />
                   </td>
-                  <td className="w-14 border-b border-border/50 px-2 py-1 text-right font-mono" title={SCORE_HELP}>
+                  <td className="w-14 border-b border-border/50 px-2 py-1 text-right tabular-nums" title={SCORE_HELP}>
                     {score ?? ''}
                   </td>
                   {hasGsc && (
-                    <td className="w-16 border-b border-border/50 px-2 py-1 text-right font-mono">{n.performance?.page?.clicks.toLocaleString('en-GB') ?? ''}</td>
+                    <td className="w-16 border-b border-border/50 px-2 py-1 text-right tabular-nums">{n.performance?.page?.clicks.toLocaleString('en-GB') ?? ''}</td>
                   )}
                   {hasGsc && (
-                    <td className="w-14 border-b border-border/50 px-2 py-1 text-right font-mono">{n.performance?.page ? n.performance.page.position.toFixed(1) : ''}</td>
+                    <td className="w-14 border-b border-border/50 px-2 py-1 text-right tabular-nums">{n.performance?.page ? n.performance.page.position.toFixed(1) : ''}</td>
                   )}
                   <td className="border-b border-border/50 px-1 py-1">
                     <div className="flex items-center gap-1">
@@ -341,7 +342,7 @@ export default function TableView() {
                         value={n.intent}
                         aria-label={`Search intent for ${n.title}`}
                         onChange={e => update(n.id, { intent: e.target.value as IntentType })}
-                        className={cellInput}
+                        className={cn(cellInput, 'min-w-[5.25rem]')}
                       >
                         {INTENTS.map(i => (
                           <option key={i} value={i} className="bg-card">
@@ -355,13 +356,13 @@ export default function TableView() {
                           onClick={() => update(n.id, { intent: dataIntent })}
                           title={`Keyword data says ${dataIntent}. Click to use it.`}
                           aria-label={`Use the data’s intent (${dataIntent}) for ${n.title}`}
-                          className="h-2 w-2 shrink-0 rounded-full bg-amber-400"
+                          className="h-2 w-2 shrink-0 rounded-full bg-warning"
                         />
                       )}
                     </div>
                   </td>
                   <td className="border-b border-border/50 px-1 py-1">
-                    <select value={n.section} aria-label={`Section for ${n.title}`} onChange={e => update(n.id, { section: e.target.value as Section })} className={cellInput}>
+                    <select value={n.section} aria-label={`Section for ${n.title}`} onChange={e => update(n.id, { section: e.target.value as Section })} className={cn(cellInput, 'min-w-[5rem]')}>
                       {SECTIONS.map(sec => (
                         <option key={sec} value={sec} className="bg-card">
                           {SECTION_LABELS[sec]}
@@ -370,7 +371,7 @@ export default function TableView() {
                     </select>
                   </td>
                   <td className="border-b border-border/50 px-1 py-1">
-                    <select value={n.status} aria-label={`Status for ${n.title}`} onChange={e => update(n.id, { status: e.target.value as NodeStatus })} className={cellInput}>
+                    <select value={n.status} aria-label={`Status for ${n.title}`} onChange={e => update(n.id, { status: e.target.value as NodeStatus })} className={cn(cellInput, 'min-w-[7.5rem]')}>
                       {STATUSES.map(st => (
                         <option key={st} value={st} className="bg-card">
                           {STATUS_LABELS[st]}
@@ -378,15 +379,15 @@ export default function TableView() {
                       ))}
                     </select>
                   </td>
-                  <td className="max-w-[16rem] truncate border-b border-border/50 px-2 py-1 font-mono text-[11px] text-muted-foreground" title={path}>
+                  <td className="max-w-[16rem] truncate border-b border-border/50 px-2 py-1 tabular-nums text-xs text-muted-foreground" title={path}>
                     {path}
                   </td>
-                  <td className="whitespace-nowrap border-b border-border/50 px-2 py-1 text-right font-mono text-muted-foreground" title={`${out} out, ${inbound} in`}>
+                  <td className="whitespace-nowrap border-b border-border/50 px-2 py-1 text-right tabular-nums text-muted-foreground" title={`${out} out, ${inbound} in`}>
                     {out || inbound ? `${out}↗ ${inbound}↙` : ''}
                   </td>
                   <td className="border-b border-border/50 px-2 py-1">
                     {warnings.length > 0 && (
-                      <span title={warnings.join('\n')} className="flex text-amber-400">
+                      <span title={warnings.join('\n')} className="flex text-warning">
                         <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                         <span className="sr-only">{warnings.join('. ')}</span>
                       </span>

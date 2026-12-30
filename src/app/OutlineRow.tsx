@@ -6,16 +6,16 @@ import {
   CONTENT_TYPE_LABELS,
   ContentType,
   INTENTS,
+  INTENT_COLORS,
   INTENT_LABELS,
   INTENT_SHORT,
   IntentType,
   MAX_DEPTH,
-  STATUS_COLORS,
   STATUS_LABELS,
   contentTypeForDepth,
 } from './model';
 import { useMapStore, useUiStore } from './store';
-import { FlatItem, missingTemplateCount } from './tree-ops';
+import { FlatItem, missingTemplateCount, outlineNumber } from './tree-ops';
 import { addTemplateClusters, deleteWithUndo, moveTopic, startPendingAfter, startPendingChild } from './actions';
 import { expandWithAi, fillEmptyClustersWithAi, hasEmptyClusters } from './generation';
 import { fetchKeywordData, generateBrief } from './data';
@@ -24,25 +24,18 @@ import { focusRow } from './dom';
 import Menu, { MenuEntry } from './Menu';
 import { cn } from './utils';
 
-export const INDENT = 20;
+export const INDENT = 28;
 
 const rowTone: Record<ContentType, string> = {
-  pillar: 'border-primary/40 bg-primary/[0.08]',
-  cluster: 'border-border bg-card',
-  supporting: 'border-border/50 bg-transparent',
+  pillar: 'py-3.5',
+  cluster: 'py-2',
+  supporting: 'py-1.5',
 };
 
-const typeBadge: Record<ContentType, string> = {
-  pillar: 'bg-primary/20 text-primary',
-  cluster: 'bg-muted text-muted-foreground',
-  supporting: 'bg-muted/50 text-muted-foreground',
-};
-
-const intentText: Record<IntentType, string> = {
-  informational: 'text-blue-400',
-  navigational: 'text-amber-400',
-  commercial: 'text-emerald-400',
-  transactional: 'text-rose-400',
+const titleTone: Record<ContentType, string> = {
+  pillar: 'font-display text-[22px] font-medium leading-7 tracking-[-0.02em]',
+  cluster: 'font-display text-base font-medium leading-6 tracking-[-0.01em]',
+  supporting: 'text-sm leading-6',
 };
 
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation();
@@ -82,7 +75,7 @@ function TitleInput({ id, initial }: { id: string; initial: string }) {
       onDoubleClick={stop}
       onPointerDown={stop}
       aria-label="Topic title"
-      className="min-w-0 flex-1 border-b border-primary/50 bg-transparent py-0 font-mono text-sm text-foreground outline-none"
+      className="min-w-0 flex-1 bg-transparent py-0 text-base text-foreground underline decoration-signal decoration-2 underline-offset-4 outline-none"
     />
   );
 }
@@ -96,6 +89,7 @@ interface RowProps {
 
 function OutlineRowInner({ item, depthOverride, invalidDrop, dragDisabled }: RowProps) {
   const node = useMapStore(s => s.doc.nodes[item.id]);
+  const number = useMapStore(s => outlineNumber(s.doc, item.id));
   const missing = useMapStore(s => (item.depth === 0 ? missingTemplateCount(s.doc, item.id) : 0));
   const selected = useUiStore(s => s.selectedId === item.id);
   const editing = useUiStore(s => s.editingId === item.id);
@@ -175,15 +169,15 @@ function OutlineRowInner({ item, depthOverride, invalidDrop, dragDisabled }: Row
         e.preventDefault();
         ui().setEditing(item.id);
       }}
-      className={cn('outline-none focus-visible:[&>div]:ring-2 focus-visible:[&>div]:ring-primary/60', isDragging && 'opacity-60')}
+      className={cn('outline-none focus-visible:[&>div]:ring-2 focus-visible:[&>div]:ring-ring focus-visible:[&>div]:ring-offset-1', isDragging && 'opacity-60')}
     >
       <div
         className={cn(
-          'group flex items-center gap-1.5 rounded-md border px-1 py-1.5 transition-colors',
+          'group flex items-center gap-1.5 border-b px-2 transition-colors',
           rowTone[type],
-          selected ? 'border-primary/70 ring-1 ring-primary/40' : 'hover:border-primary/30',
+          selected ? 'theme-ink rounded-lg border-transparent bg-background' : 'border-border hover:bg-panel',
           !item.matches && 'opacity-50',
-          invalidDrop && 'border-destructive/70'
+          invalidDrop && 'border-destructive'
         )}
       >
         <button
@@ -196,8 +190,8 @@ function OutlineRowInner({ item, depthOverride, invalidDrop, dragDisabled }: Row
           aria-label={`Drag to move ${node.title}`}
           title={dragDisabled ? 'Clear search and filters to drag' : 'Drag to move'}
           className={cn(
-            'shrink-0 touch-none rounded p-0.5 text-muted-foreground/40 transition-colors',
-            dragDisabled ? 'cursor-not-allowed' : 'cursor-grab hover:text-muted-foreground active:cursor-grabbing'
+            'shrink-0 touch-none rounded p-0.5 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100',
+            dragDisabled ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'
           )}
         >
           <GripVertical className="h-3.5 w-3.5" aria-hidden="true" />
@@ -223,34 +217,37 @@ function OutlineRowInner({ item, depthOverride, invalidDrop, dragDisabled }: Row
           <span className="w-[18px] shrink-0" aria-hidden="true" />
         )}
 
+        <span className={cn('shrink-0 tabular-nums text-accent', type === 'pillar' ? 'w-9 font-display text-base' : 'w-10 text-xs')} aria-hidden="true">
+          {number}
+        </span>
+
         {editing ? (
           <TitleInput id={item.id} initial={node.title} />
         ) : (
-          <span className="min-w-0 flex-1 cursor-default select-none truncate text-sm text-foreground/90">{node.title}</span>
+          <span className={cn('min-w-0 flex-1 cursor-default select-none truncate text-foreground', titleTone[type])}>{node.title}</span>
         )}
 
         {busy && (
-          <span className="flex shrink-0 items-center gap-1 text-[10px] text-primary" title="AI is adding topics here">
+          <span className="flex shrink-0 items-center gap-1 text-[11px] text-primary" title="AI is adding topics here">
             <Loader2 className="h-3 w-3 motion-safe:animate-spin" aria-hidden="true" />
             <span className="sr-only">AI is adding topics here</span>
           </span>
         )}
 
         {node.targetKeyword && !editing && (
-          <span className="hidden max-w-[12rem] shrink truncate font-mono text-[10px] text-muted-foreground lg:inline" title="Target keyword">
+          <span className="w-52 shrink truncate text-xs text-muted-foreground" title="Target keyword">
             {node.targetKeyword}
           </span>
         )}
 
-        <span
-          className={cn(
-            'hidden shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider sm:inline-block',
-            typeBadge[type]
-          )}
-        >
-          {CONTENT_TYPE_LABELS[type]}
-        </span>
+        {progress && (
+          <span className="shrink-0 text-xs tabular-nums text-muted-foreground" title="Published pages in this pillar">
+            {progress}
+            <span className="sr-only"> published</span>
+          </span>
+        )}
 
+        <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: INTENT_COLORS[node.intent] }} aria-hidden="true" />
         <select
           value={node.intent}
           tabIndex={controlTab}
@@ -259,10 +256,7 @@ function OutlineRowInner({ item, depthOverride, invalidDrop, dragDisabled }: Row
           onDoubleClick={stop}
           onKeyDown={stop}
           aria-label={`Search intent for ${node.title}`}
-          className={cn(
-            'shrink-0 cursor-pointer appearance-none rounded bg-transparent px-1 font-mono text-[10px] font-medium focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50',
-            intentText[node.intent]
-          )}
+          className="w-14 shrink-0 cursor-pointer appearance-none rounded bg-transparent text-xs text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         >
           {INTENTS.map(i => (
             <option key={i} value={i} className="bg-card text-foreground">
@@ -271,19 +265,9 @@ function OutlineRowInner({ item, depthOverride, invalidDrop, dragDisabled }: Row
           ))}
         </select>
 
-        {progress && (
-          <span className="hidden shrink-0 font-mono text-[10px] text-muted-foreground sm:inline" title="Published pages in this pillar">
-            {progress}
-            <span className="sr-only"> published</span>
-          </span>
-        )}
-
-        <span
-          className="h-2 w-2 shrink-0 rounded-full"
-          style={{ backgroundColor: STATUS_COLORS[node.status] }}
-          title={`Status: ${STATUS_LABELS[node.status]}`}
-          aria-hidden="true"
-        />
+        <span className="w-24 shrink-0 text-xs text-muted-foreground" title={`Status: ${STATUS_LABELS[node.status]}`} aria-hidden="true">
+          {STATUS_LABELS[node.status]}
+        </span>
 
         <span onKeyDown={stop} className="shrink-0">
           <Menu
@@ -292,8 +276,8 @@ function OutlineRowInner({ item, depthOverride, invalidDrop, dragDisabled }: Row
             items={menu}
             icon={<MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />}
             buttonClassName={cn(
-              'rounded p-1.5 text-muted-foreground transition-opacity hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50',
-              '[@media(hover:hover)]:p-0.5 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100 aria-expanded:opacity-100',
+              'rounded-full p-1.5 text-muted-foreground transition-opacity hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50',
+              '[@media(hover:hover)]:p-1 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:focus-visible:opacity-100 aria-expanded:opacity-100',
               selected && '[@media(hover:hover)]:opacity-100'
             )}
           />

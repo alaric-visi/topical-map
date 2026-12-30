@@ -2,13 +2,13 @@ import { Suspense, lazy, useEffect, useRef, useState } from 'react';
 import { useStore } from 'zustand';
 import { useShallow } from 'zustand/react/shallow';
 import {
+  ArrowRight,
   FolderOpen,
   ChevronsDownUp,
   ChevronsUpDown,
   Download,
   Filter,
   MoreHorizontal,
-  Network,
   Redo2,
   Search,
   Share2,
@@ -38,6 +38,7 @@ import Toasts from './Toasts';
 import Menu, { MenuEntry } from './Menu';
 import { ClearDialog, ImportDialog, ShareDialog, SharedLinkDialog, ShortcutsDialog } from './Dialogs';
 import GeneratePanel from './GeneratePanel';
+import BranchArt from './BranchArt';
 import { checkOverlaps, fetchKeywordData, fillEmptySlugs, generateLinkPlan } from './data';
 import { allBriefsMarkdown, linkMatrixCSV } from './seo';
 import { overallProgress } from './audit';
@@ -53,12 +54,12 @@ const AuditView = lazy(() => import('./AuditView'));
 const MapsDialog = lazy(() => import('./MapsDialog'));
 
 const VIEW_LABELS: Record<View, string> = { outline: 'Outline', table: 'Table', board: 'Board', map: 'Map', audit: 'Audit' };
-const loading = (what: string) => <p className="p-6 text-sm text-muted-foreground">Loading the {what}…</p>;
+const loading = (what: string) => <p className="px-5 py-6 text-sm text-muted-foreground">Loading the {what}…</p>;
 
 const EXAMPLE_KEYWORDS = ['espresso machines', 'emergency plumber', 'CRM software', 'running shoes'];
 
 const toolButton =
-  'flex items-center gap-1.5 rounded-md border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-foreground/85 transition-all hover:border-white/20 hover:bg-muted hover:text-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-primary/50 disabled:pointer-events-none disabled:opacity-40';
+  'inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted aria-expanded:bg-muted disabled:pointer-events-none disabled:opacity-35';
 
 function toggle<T>(list: T[], value: T): T[] {
   return list.includes(value) ? list.filter(v => v !== value) : [...list, value];
@@ -96,30 +97,34 @@ function IntentMix({ stats }: { stats: ReturnType<typeof useStats> }) {
 
 function EmptyState({ onExample }: { onExample: (keyword: string) => void }) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 text-center">
-      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-card shadow-sm">
-        <Network className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
-      </div>
-      <h2 className="mb-1.5 text-sm font-semibold tracking-tight text-foreground">Start a topical map</h2>
-      <p className="max-w-sm text-xs text-muted-foreground">Type a seed keyword above, or launch one of these examples:</p>
-      <div className="mt-5 flex flex-wrap justify-center gap-2">
-        {EXAMPLE_KEYWORDS.map(example => (
+    <div className="grid gap-x-12 gap-y-4 px-5 pb-8 pt-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] xl:px-10">
+      <div>
+        <h2 className="text-xl font-medium tracking-[-0.02em]">Try an example</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Already have a list?{' '}
           <button
-            key={example}
             type="button"
-            onClick={() => onExample(example)}
-            className="rounded-full border border-border bg-card px-3.5 py-1.5 font-mono text-xs text-muted-foreground transition-all hover:border-white/25 hover:bg-muted hover:text-foreground"
+            onClick={() => useUiStore.getState().openDialog('import')}
+            className="font-medium text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:decoration-accent"
           >
-            {example}
+            Import or paste an outline
           </button>
-        ))}
+        </p>
       </div>
-      <p className="mt-7 text-xs text-muted-foreground/80">
-        Already have a list?{' '}
-        <button type="button" onClick={() => useUiStore.getState().openDialog('import')} className="font-medium text-foreground underline decoration-white/25 underline-offset-4 transition-colors hover:decoration-white">
-          Import or paste an outline
-        </button>
-      </p>
+      <ul className="border-t border-border">
+        {EXAMPLE_KEYWORDS.map(example => (
+          <li key={example} className="border-b border-border">
+            <button
+              type="button"
+              onClick={() => onExample(example)}
+              className="group flex w-full items-center justify-between py-3 text-left font-display text-lg leading-6 tracking-[-0.01em] transition-colors hover:text-accent"
+            >
+              <span>{example}</span>
+              <ArrowRight className="h-4 w-4 text-accent transition-transform group-hover:translate-x-1" aria-hidden="true" />
+            </button>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
@@ -147,6 +152,8 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
   const canUndo = useStore(useMapStore.temporal, s => s.pastStates.length > 0);
   const canRedo = useStore(useMapStore.temporal, s => s.futureStates.length > 0);
   const [shared, setShared] = useState<TopicalMapDoc | null>(null);
+  // Until there is a map, the seed keyword form is the page.
+  const start = !hasMap && view !== 'map';
   const searchRef = useRef<HTMLInputElement>(null);
   const filtering = filtersActive(filters);
   const filterCount = filters.intents.length + filters.sections.length + filters.statuses.length;
@@ -328,79 +335,41 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
   ];
 
   return (
-    <div className="studio-shell flex flex-col flex-1 w-full min-h-dvh text-foreground font-sans selection:bg-white selection:text-black relative">
-      {/* SMALL VIEWPORTS (< 1024px): Desktop Required Notice */}
-      <div className="flex lg:hidden flex-1 w-full flex-col justify-center px-6 py-6 sm:py-8">
-        <main className="w-full max-w-[1600px] mx-auto flex flex-col justify-center">
-          <section className="my-auto">
-            <p className="font-mono text-xs sm:text-sm mb-3 sm:mb-4 flex items-center gap-2 text-white/50">
-              <span className="w-1.5 h-1.5 rounded-full bg-red-500" aria-hidden="true" />
-              Access Denied
-            </p>
-            <h1 className="m-0 text-[clamp(2.25rem,6vw,3.75rem)] leading-[1.08] tracking-tight font-medium mb-3 sm:mb-4">
-              Desktop Required<br />
-              <span className="text-white/40">Screen size not supported.</span>
-            </h1>
-            <p className="m-0 max-w-[50ch] text-sm sm:text-base text-white/60 leading-relaxed mb-6 sm:mb-8">
-              The Topical Map Builder is engineered specifically for desktop displays with high-density viewports, multi-column analysis, and entity relationship mapping. Please reopen this tool on a desktop or laptop device.
-            </p>
+    <div className="relative flex min-h-dvh w-full flex-1 flex-col bg-background font-sans lg:h-dvh text-foreground">
+      {/* Below 1024px: the workspace needs more room than this. */}
+      <main className="flex flex-1 flex-col gap-10 p-3 lg:hidden">
+        <div className="flex flex-1 flex-col justify-end px-3 pt-16">
+          <p className="mb-4 text-sm font-medium text-accent">Topical Map Builder</p>
+          <h1 className="max-w-[14ch] text-[clamp(2.25rem,8vw,3.5rem)] font-normal leading-[1] tracking-[-0.03em]">
+            This one needs a <span className="text-accent">bigger screen.</span>
+          </h1>
+          <p className="mt-5 max-w-[46ch] text-base leading-relaxed text-muted-foreground">
+            Outlines, tables and the topic map sit side by side here. Open this page on a laptop or desktop, at least 1024 pixels wide.
+          </p>
+          {backHref && (
+            <a href={backHref} className="mt-7 inline-flex self-start rounded-full bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-signal hover:text-signal-foreground">
+              {backLabel || 'Back to Tools'}
+            </a>
+          )}
+        </div>
+        <div className="theme-ink h-[38dvh] overflow-hidden rounded-xl bg-background">
+          <BranchArt className="h-full w-full" />
+        </div>
+      </main>
 
-            {backHref && (
-              <div className="flex flex-wrap items-center gap-3">
-                <a
-                  href={backHref}
-                  className="inline-flex items-center justify-center px-8 py-3.5 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-white text-sm font-medium transition-all duration-300 backdrop-blur-md group"
-                >
-                  {backLabel || 'Back to Tools'}
-                </a>
-              </div>
-            )}
-          </section>
-        </main>
-      </div>
-
-      {/* DESKTOP APPLICATION (>= 1024px): Full Viewport Studio */}
-      <div className="hidden lg:flex flex-1 w-full h-dvh min-h-[560px] flex-col overflow-hidden relative p-0 m-0">
-        <main className="flex-1 w-full h-full flex flex-col overflow-hidden relative p-0 m-0">
-          {/* App Studio Card - Full width & height */}
-          <div className="w-full flex-1 h-full flex flex-col overflow-hidden bg-transparent">
-            {/* App Header Bar */}
-            <header className="h-[52px] min-h-[52px] border-b border-border bg-panel/85 backdrop-blur-xl px-4 flex items-center justify-between gap-3 flex-shrink-0 z-10">
-              <div className="flex items-center gap-2.5 min-w-0">
+      {/* Desktop workspace (1024px and up) */}
+      <div className="relative hidden h-dvh min-h-[560px] w-full flex-1 flex-col overflow-hidden lg:flex">
+        <main className="flex h-full w-full flex-1 flex-col overflow-hidden">
+            <header className="z-10 flex h-16 shrink-0 items-center justify-between gap-3 px-5">
+              <div className="flex min-w-0 items-center gap-3 xl:gap-6">
                 {backHref && (
-                  <a
-                    href={backHref}
-                    className="inline-flex items-center gap-1.5 text-[11px] font-mono text-muted-foreground hover:text-foreground transition-colors px-2 py-1 rounded-md bg-card hover:bg-muted border border-border flex-shrink-0 mr-1"
-                    title={backLabel}
-                  >
+                  <a href={backHref} className={cn(toolButton, 'shrink-0')} title={backLabel}>
                     <span aria-hidden="true">←</span>
                     <span>{backLabel}</span>
                   </a>
                 )}
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <h1 className="text-[15px] font-semibold tracking-[-0.02em] text-foreground m-0 whitespace-nowrap">
-                    Topical Map Builder
-                  </h1>
-                  <span className="hidden sm:inline text-white/15 select-none" aria-hidden="true">|</span>
-                  {hasMap ? (
-                    <span className="hidden sm:inline-flex items-center gap-2.5 text-[12px] font-sans text-muted-foreground whitespace-nowrap">
-                      <span className="tabular-nums">
-                        {plural(stats.pillars, 'pillar')}, {plural(stats.clusters, 'cluster')}, {plural(stats.supporting, 'article')}
-                        {published && <>. {published}</>}
-                      </span>
-                      <IntentMix stats={stats} />
-                    </span>
-                  ) : (
-                    <span className="hidden md:inline-block text-[13px] text-muted-foreground whitespace-nowrap truncate">
-                      GÜBÜR Semantic SEO Framework
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {/* View Mode Switcher */}
-              <div className="flex items-center gap-2.5 flex-shrink-0">
-                <div role="tablist" aria-label="View mode" className="flex items-center bg-background p-[3px] rounded-full border border-border gap-0.5">
+                <h1 className="m-0 whitespace-nowrap text-lg font-medium tracking-[-0.025em]">Topical Map Builder</h1>
+                <div role="tablist" aria-label="View mode" className="flex items-center rounded-full bg-muted p-1">
                   {(['outline', 'table', 'board', 'map', 'audit'] as View[]).map(v => (
                     <button
                       key={v}
@@ -410,34 +379,74 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
                       aria-selected={view === v}
                       aria-controls="view-panel"
                       onClick={() => setView(v)}
-                      className={`px-3.5 py-1 rounded-full text-[12px] font-medium transition-all whitespace-nowrap ${
-                        view === v
-                          ? 'bg-primary text-primary-foreground shadow-sm'
-                          : 'text-muted-foreground hover:text-foreground'
-                      }`}
+                      className={cn(
+                        'whitespace-nowrap rounded-full px-3 py-1 text-[13px] font-medium transition-colors xl:px-3.5',
+                        view === v ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'
+                      )}
                     >
                       {VIEW_LABELS[v]}
                     </button>
                   ))}
                 </div>
-                <a
-                  href="#guide"
-                  className="hidden xl:inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors px-2.5 py-1 rounded-md bg-card hover:bg-muted border border-border"
-                  title="Methodology Guide & FAQs"
-                >
-                  Guide &amp; FAQs ↓
-                </a>
+              </div>
+
+              <div className="flex shrink-0 items-center">
+                <button type="button" onClick={() => undo()} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)" className={toolButton}>
+                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => redo()} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" className={toolButton}>
+                  <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+                <button type="button" onClick={() => useUiStore.getState().openDialog('maps')} className={toolButton}>
+                  <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sr-only xl:not-sr-only">Your maps</span>
+                </button>
+                <Menu
+                  label="Import"
+                  icon={<Upload className="h-3.5 w-3.5" aria-hidden="true" />}
+                  buttonClassName={toolButton}
+                  items={[
+                    { label: 'Topics or an outline…', onSelect: () => useUiStore.getState().openDialog('import') },
+                    { label: 'A keyword list…', onSelect: () => useUiStore.getState().openDialog('keywords') },
+                  ]}
+                />
+                <Menu
+                  label="Export"
+                  items={exportMenu}
+                  icon={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
+                  disabled={!hasMap}
+                  buttonClassName={toolButton}
+                />
+                <Menu
+                  label="More options"
+                  showLabel={false}
+                  items={moreMenu}
+                  icon={<MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />}
+                  buttonClassName={toolButton}
+                />
+                <button type="button" onClick={() => useUiStore.getState().openDialog('share')} disabled={!hasMap} className={cn(toolButton, 'ml-1 bg-primary px-4 text-primary-foreground hover:bg-signal hover:text-signal-foreground')}>
+                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="sr-only xl:not-sr-only">Share</span>
+                </button>
               </div>
             </header>
 
-            {view !== 'map' && <GeneratePanel />}
+            {/* One wrapper for both layouts keeps the form mounted when the first map arrives mid-generation. */}
+            {view !== 'map' && (
+              <div className={start ? 'grid min-h-[300px] shrink-0 basis-[56%] grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] gap-3 px-3' : 'contents'}>
+                <GeneratePanel start={start} />
+                {start && (
+                  <div className="theme-ink overflow-hidden rounded-xl bg-background">
+                    <BranchArt className="h-full w-full" />
+                  </div>
+                )}
+              </div>
+            )}
 
-            {/* Toolbar */}
-            <div className="flex flex-wrap items-center gap-2 border-b border-border bg-panel/50 px-4 py-2 flex-shrink-0">
-              {view !== 'map' && view !== 'audit' && (
-                <>
+            {!start && view !== 'map' && view !== 'audit' && (
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5 px-5 pb-3">
                   <div className="relative min-w-[10rem] flex-1 sm:max-w-xs">
-                    <Search className="absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+                    <Search className="absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
                     <input
                       ref={searchRef}
                       type="search"
@@ -451,7 +460,7 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
                       }}
                       aria-label="Search topics and keywords"
                       placeholder="Search topics and keywords"
-                      className="w-full rounded-md border border-input bg-background/60 py-1.5 pl-8 pr-2 text-xs text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:ring-1 focus:ring-primary/50"
+                      className="h-9 w-full rounded-full border border-input bg-card pl-9 pr-3 text-[13px] text-foreground transition-colors placeholder:text-muted-foreground hover:border-muted-foreground focus:border-foreground focus:outline-none focus:ring-1 focus:ring-foreground"
                     />
                   </div>
                   <Menu
@@ -459,8 +468,8 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
                     items={filterMenu}
                     align="start"
                     icon={<Filter className="h-3.5 w-3.5" aria-hidden="true" />}
-                    buttonClassName={cn(toolButton, filterCount > 0 && 'border-primary/60')}
-                    badge={filterCount > 0 ? <span className="rounded bg-primary/20 px-1 text-[10px] text-primary">{filterCount}</span> : undefined}
+                    buttonClassName={cn(toolButton, filterCount > 0 && 'bg-muted')}
+                    badge={filterCount > 0 ? <span className="rounded-full bg-primary px-1.5 text-[11px] text-primary-foreground">{filterCount}</span> : undefined}
                   />
                   {filtering && (
                     <button type="button" onClick={() => useUiStore.getState().clearFilters()} className={toolButton}>
@@ -492,48 +501,8 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
                       </button>
                     </>
                   )}
-                </>
-              )}
-              <div className="ml-auto flex flex-wrap items-center gap-2">
-                <button type="button" onClick={() => undo()} disabled={!canUndo} aria-label="Undo" title="Undo (Ctrl+Z)" className={toolButton}>
-                  <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button type="button" onClick={() => redo()} disabled={!canRedo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" className={toolButton}>
-                  <Redo2 className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button type="button" onClick={() => useUiStore.getState().openDialog('maps')} className={toolButton}>
-                  <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="sr-only sm:not-sr-only">Your maps</span>
-                </button>
-                <Menu
-                  label="Import"
-                  icon={<Upload className="h-3.5 w-3.5" aria-hidden="true" />}
-                  buttonClassName={toolButton}
-                  items={[
-                    { label: 'Topics or an outline…', onSelect: () => useUiStore.getState().openDialog('import') },
-                    { label: 'A keyword list…', onSelect: () => useUiStore.getState().openDialog('keywords') },
-                  ]}
-                />
-                <Menu
-                  label="Export"
-                  items={exportMenu}
-                  icon={<Download className="h-3.5 w-3.5" aria-hidden="true" />}
-                  disabled={!hasMap}
-                  buttonClassName={toolButton}
-                />
-                <button type="button" onClick={() => useUiStore.getState().openDialog('share')} disabled={!hasMap} className={toolButton}>
-                  <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="sr-only sm:not-sr-only">Share</span>
-                </button>
-                <Menu
-                  label="More options"
-                  showLabel={false}
-                  items={moreMenu}
-                  icon={<MoreHorizontal className="h-3.5 w-3.5" aria-hidden="true" />}
-                  buttonClassName={toolButton}
-                />
               </div>
-            </div>
+            )}
 
             {/* Main view and detail panel */}
             <div className="relative flex min-h-0 flex-1 overflow-hidden">
@@ -543,7 +512,7 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
                 aria-labelledby={`view-tab-${view}`}
                 className={cn(
                   'min-w-0 flex-1 h-full min-h-0',
-                  view === 'outline' ? 'overflow-auto px-4 py-4' : 'flex flex-col overflow-hidden'
+                  start ? 'overflow-auto' : view === 'outline' ? 'overflow-auto px-5 pb-6' : 'flex flex-col overflow-hidden'
                 )}
               >
                 {view === 'outline' ? (
@@ -563,7 +532,7 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
                     <EmptyState onExample={seed => void generateMap(seed)} />
                   )
                 ) : (
-                  <Suspense fallback={<p className="p-6 text-sm text-muted-foreground">Loading the map…</p>}>
+                  <Suspense fallback={<p className="px-5 py-6 text-sm text-muted-foreground">Loading the map…</p>}>
                     <MapView />
                   </Suspense>
                 )}
@@ -571,19 +540,25 @@ export default function TopicalMapBuilder({ backHref = null, backLabel = 'Back t
               <DetailPanel />
             </div>
 
-            <footer className="border-t border-border bg-panel/80 px-4 py-1.5 flex-shrink-0">
-              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 font-mono text-[10px] text-muted-foreground/70">
-                <button type="button" onClick={() => useUiStore.getState().openDialog('shortcuts')} className="hover:text-foreground transition-colors">
-                  Press ? for keyboard shortcuts
-                </button>
-                {saveFailed ? (
-                  <span className="text-studio-amber">Not saved: this browser is blocking or out of storage. Export JSON to keep a copy.</span>
-                ) : (
-                  <span>Saved in this browser</span>
-                )}
-              </div>
+            <footer className="flex min-h-10 shrink-0 flex-wrap items-center gap-x-5 gap-y-1 px-5 py-2 text-xs text-muted-foreground">
+              {hasMap && (
+                <span className="inline-flex items-center gap-3 whitespace-nowrap">
+                  <span className="tabular-nums">
+                    {plural(stats.pillars, 'pillar')}, {plural(stats.clusters, 'cluster')}, {plural(stats.supporting, 'article')}
+                    {published && <>. {published}</>}
+                  </span>
+                  <IntentMix stats={stats} />
+                </span>
+              )}
+              <button type="button" onClick={() => useUiStore.getState().openDialog('shortcuts')} className="ml-auto transition-colors hover:text-foreground">
+                Press ? for keyboard shortcuts
+              </button>
+              {saveFailed ? (
+                <span className="font-medium text-warning">Not saved: this browser is blocking or out of storage. Export JSON to keep a copy.</span>
+              ) : (
+                <span>Saved in this browser</span>
+              )}
             </footer>
-          </div>
         </main>
       </div>
 

@@ -13,8 +13,8 @@ function ToastItem({ toast }: { toast: Toast }) {
   return (
     <div
       className={cn(
-        'pointer-events-auto flex items-center gap-3 rounded-md border bg-card px-3 py-2 text-sm text-foreground shadow-xl',
-        toast.tone === 'warning' ? 'border-amber-400/50' : 'border-border'
+        'theme-ink pointer-events-auto flex items-center gap-3 rounded-lg border bg-background py-2.5 pl-4 pr-3 text-sm shadow-menu',
+        toast.tone === 'warning' ? 'border-warning/60' : 'border-transparent'
       )}
     >
       <span className="flex-1">{toast.message}</span>

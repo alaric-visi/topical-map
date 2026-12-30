@@ -27,27 +27,27 @@ function CardBody({ card, overlay }: { card: Card; overlay?: boolean }) {
   const overdue = node.publishDate && node.publishDate < today() && OPEN_STATUSES.includes(node.status);
   const refresh = refreshReason(node);
   return (
-    <div className={cn('space-y-1.5 rounded-md border border-border bg-card p-2 text-xs shadow-sm', overlay && 'rotate-1 shadow-lg ring-1 ring-primary/40')}>
+    <div className={cn('space-y-2 rounded-lg bg-card px-3 pb-1.5 pt-3 text-xs', overlay && 'rotate-1 pb-3 shadow-dialog')}>
       <div className="flex items-start justify-between gap-2">
         <button
           type="button"
           onClick={() => useUiStore.getState().select(node.id, { openPanel: true })}
-          className="text-left text-sm font-medium leading-snug text-foreground hover:underline"
+          className="text-left font-display text-[15px] font-medium leading-5 tracking-[-0.01em] text-foreground hover:underline"
         >
           {node.title}
         </button>
         {score !== null && (
-          <span className="shrink-0 font-mono text-muted-foreground" title="Priority score">
+          <span className="shrink-0 tabular-nums text-muted-foreground" title="Priority score">
             {score}
           </span>
         )}
       </div>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
-        <span className="rounded bg-muted px-1 py-0.5 text-[10px] font-semibold uppercase tracking-wider">{CONTENT_TYPE_LABELS[contentTypeForDepth(depth)]}</span>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+        <span className="font-medium text-accent">{CONTENT_TYPE_LABELS[contentTypeForDepth(depth)]}</span>
         {depth > 0 && <span className="truncate">{pillar}</span>}
       </div>
       {(node.owner || node.publishDate || refresh) && (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px]">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
           {node.owner && (
             <span className="flex items-center gap-1 text-muted-foreground">
               <User className="h-3 w-3" aria-hidden="true" />
@@ -62,7 +62,7 @@ function CardBody({ card, overlay }: { card: Card; overlay?: boolean }) {
             </span>
           )}
           {refresh && (
-            <span className="flex items-center gap-1 text-amber-400" title={REFRESH_LABELS[refresh]}>
+            <span className="flex items-center gap-1 text-warning" title={REFRESH_LABELS[refresh]}>
               <AlertTriangle className="h-3 w-3" aria-hidden="true" />
               Refresh candidate
             </span>
@@ -76,9 +76,9 @@ function CardBody({ card, overlay }: { card: Card; overlay?: boolean }) {
 function DraggableCard({ card }: { card: Card }) {
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: card.node.id });
   return (
-    <li ref={setNodeRef} className={cn('touch-none', isDragging && 'opacity-40')} {...listeners} {...attributes} role="listitem" tabIndex={-1}>
+    <li ref={setNodeRef} className={cn('touch-none rounded-lg bg-card', isDragging && 'opacity-40')} {...listeners} {...attributes} role="listitem" tabIndex={-1}>
       <CardBody card={card} />
-      <label className="mt-1 flex items-center gap-1 text-[11px] text-muted-foreground">
+      <label className="flex items-center px-1 pb-1.5 text-xs text-muted-foreground">
         <span className="sr-only">Status for {card.node.title}</span>
         <select
           value={card.node.status}
@@ -87,7 +87,7 @@ function DraggableCard({ card }: { card: Card }) {
             useMapStore.getState().updateNode(card.node.id, { status: e.target.value as NodeStatus });
             track('board_moved', { method: 'menu' });
           }}
-          className={cn(inputClass, 'h-6 py-0 text-[11px]')}
+          className={cn(inputClass, 'h-7 border-transparent bg-transparent px-2 py-0 text-xs')}
         >
           {STATUSES.map(s => (
             <option key={s} value={s} className="bg-card">
@@ -105,20 +105,20 @@ function Column({ status, cards }: { status: NodeStatus; cards: Card[] }) {
   const [limit, setLimit] = useState(PAGE);
   const headingId = `board-col-${status}`;
   return (
-    <section ref={setNodeRef} aria-labelledby={headingId} className={cn('flex w-64 shrink-0 flex-col rounded-lg border border-border bg-background/40', isOver && 'border-primary/60 bg-primary/5')}>
-      <h3 id={headingId} className="flex items-center gap-2 border-b border-border px-3 py-2 text-xs font-semibold">
+    <section ref={setNodeRef} aria-labelledby={headingId} className={cn('flex min-w-[13.5rem] flex-1 flex-col rounded-xl bg-panel', isOver && 'ring-2 ring-inset ring-foreground')}>
+      <h3 id={headingId} className="flex items-center gap-2 px-4 pb-2 pt-4 text-base font-medium tracking-[-0.01em]">
         <span className="h-2 w-2 rounded-full" style={{ backgroundColor: STATUS_COLORS[status] }} aria-hidden="true" />
         {STATUS_LABELS[status]}
-        <span className="ml-auto font-mono font-normal text-muted-foreground">{cards.length}</span>
+        <span className="ml-auto tabular-nums font-normal text-muted-foreground">{cards.length}</span>
       </h3>
-      <ul className="flex-1 space-y-2 overflow-y-auto p-2" role="list">
+      <ul className="flex-1 space-y-3 overflow-y-auto p-2.5" role="list">
         {cards.slice(0, limit).map(c => (
           <DraggableCard key={c.node.id} card={c} />
         ))}
-        {cards.length === 0 && <li className="px-1 py-4 text-center text-[11px] text-muted-foreground">Nothing here</li>}
+        {cards.length === 0 && <li className="px-1 py-4 text-center text-xs text-muted-foreground">Nothing here</li>}
       </ul>
       {cards.length > limit && (
-        <button type="button" onClick={() => setLimit(cards.length)} className="border-t border-border px-3 py-2 text-xs text-primary hover:underline">
+        <button type="button" onClick={() => setLimit(cards.length)} className="px-4 py-3 text-xs font-medium text-accent hover:underline">
           Show all {cards.length}
         </button>
       )}
@@ -166,7 +166,7 @@ export default function BoardView() {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-3 border-b border-border px-4 py-2 text-xs">
+      <div className="flex flex-wrap items-center gap-3 px-5 pb-3 text-xs">
         <label className="flex items-center gap-1.5">
           Pillar
           <select value={pillar} onChange={e => setPillar(e.target.value)} className={cn(inputClass, 'w-auto max-w-[14rem]')}>
@@ -207,11 +207,11 @@ export default function BoardView() {
           aria-valuemax={progress.total}
           aria-valuenow={progress.published}
         >
-          <div className="h-full bg-primary" style={{ width: `${progress.total ? (progress.published / progress.total) * 100 : 0}%` }} />
+          <div className="h-full bg-signal" style={{ width: `${progress.total ? (progress.published / progress.total) * 100 : 0}%` }} />
         </div>
       </div>
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragging(null)}>
-        <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto p-4">
+        <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto px-3">
           {STATUSES.map(s => (
             <Column key={s} status={s} cards={byStatus(s)} />
           ))}

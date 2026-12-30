@@ -1,6 +1,9 @@
 class RO { observe() {} unobserve() {} disconnect() {} }
 (globalThis as any).ResizeObserver ??= RO;
 
+// jsdom has no PointerEvent; without one, pointer events arrive with no button or position.
+if (typeof window !== 'undefined') (window as any).PointerEvent ??= class PointerEvent extends MouseEvent {};
+
 // By default the site has no AI endpoint, as on a static deploy.
 import { vi, beforeEach } from 'vitest';
 beforeEach(() => {
